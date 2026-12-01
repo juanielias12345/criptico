@@ -908,32 +908,51 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       // Prueba gratis: sin Plus se juega el primero de la tanda del día (growth.plus_taste).
       const taste = !isPlus && await getSetting(req.app.locals.db, 'growth.plus_taste');
       const m = PLUS.PLANS.monthly; const y = PLUS.PLANS.yearly;
+      // Prueba gratis sin tarjeta (growth.plus_trial_days): la página la ofrece primero. El estado exacto
+      // (si la cuenta ya la usó o tiene una suscripción) lo completa /js/plus.js con /api/billing/plus.
+      const trialDays = isPlus ? 0 : await PLUS.trialDays(req.app.locals.db);
+      const inTrial = isPlus && !!req.user.plus_trial_at;
+      const trialUsed = !isPlus && !!(req.user && req.user.plus_trial_at);
       const perks = [
-        ['Sin anuncios', 'Jugá sin publicidad en todo el sitio, en cualquier dispositivo donde entres con tu cuenta.'],
-        ['10 crípticos Plus por día', 'Una tanda nueva de 10 crípticos exclusivos cada día, de los difíciles (dificultad 4 y 5), solo para Plus.'],
-        ['Tu nivel contra la comunidad', 'Compará tus aciertos, tiempos y pistas con los de todos los jugadores, por dificultad.'],
+        ['10 crípticos difíciles nuevos cada día', 'Una tanda exclusiva de 10 crípticos de dificultad 4 y 5 por día, para cuando el gratis ya te queda corto. Más de 3.600 por año.'],
+        ['Tu nivel contra la comunidad', 'Mirá tus aciertos, tiempos y pistas al lado de los de todos los jugadores, por dificultad, y fijate dónde mejorar.'],
+        ['Cero anuncios', 'Jugá sin publicidad en todo el sitio, en cualquier dispositivo donde entres con tu cuenta.'],
+        ['Hacés crecer los crípticos en español', 'Play Crípticos es un proyecto independiente, sin inversores. Cada suscripción paga crípticos nuevos y revisados a mano.'],
         ['Insignia y avatares Plus', 'La insignia Plus en tu perfil y en los rankings, y avatares exclusivos.'],
       ];
+      const trialCta = trialDays ? (req.user
+        ? `<button class="btn primary big" type="button" id="plus-trial-start" data-days="${trialDays}">Probá Plus ${trialDays} días gratis</button>`
+        : `<a class="btn primary big" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_trial">Creá tu cuenta y probá ${trialDays} días gratis</a>`)
+        + `<p class="small muted">Sin tarjeta y sin nada que cancelar: a los ${trialDays} días volvés solo al plan gratis.</p><p class="field-error" role="alert" id="plus-trial-error"></p>` : '';
+      const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : 'Más desafío, cero anuncios.';
+      const lead = isPlus
+        ? (inTrial ? `Tenés Plus gratis hasta el ${new Date(req.user.plus_until).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. Jugá tus 10 crípticos difíciles de hoy y mirá cómo te va contra la comunidad. Si te gusta, seguí desde USD 1 por mes.`
+          : '¡Gracias por apoyar Play Crípticos! Acá tenés tus 10 crípticos Plus de hoy y cómo te va contra la comunidad.')
+        : trialUsed ? 'Los 10 crípticos difíciles de cada día te esperan. Seguí con Plus desde USD 1 por mes (plan anual): menos que un café.'
+        : 'Jugar sigue siendo gratis. Plus es para quienes quieren más: 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios.';
       res.set('Cache-Control', 'no-store');
       render(req, res, {
         page: 'plus', path: P('plus'), title: 'Play Crípticos Plus',
-        description: `Play Crípticos Plus: sin anuncios, 10 crípticos exclusivos por día y estadísticas contra la comunidad. ${m.price} por mes o ${y.price} por año.`,
+        description: `Play Crípticos Plus: 10 crípticos difíciles exclusivos por día, estadísticas contra la comunidad y sin anuncios. Probalo gratis; después ${m.price} por mes o ${y.price} por año.`,
         scripts: ['/js/plus.js'],
         body: `<header class="page-head plus-head"><p class="eyebrow"><span class="plus-badge">Plus</span></p>
-<h1>${isPlus ? 'Tu Plus' : 'Más crípticos, cero anuncios.'}</h1>
-<p class="lead">${isPlus ? '¡Gracias por apoyar Play Crípticos! Acá tenés tus 10 crípticos Plus de hoy y cómo te va contra la comunidad.' : 'Jugar sigue siendo gratis. Con Plus jugás sin publicidad, sumás 10 crípticos exclusivos por día y ves cómo te va contra todos.'}</p></header>
+<h1>${esc(h1)}</h1>
+<p class="lead">${esc(lead)}</p>
+${trialCta ? `<div class="plus-trial-cta" id="plus-trial">${trialCta}</div>` : ''}
+${inTrial || trialUsed ? '<p><a class="btn primary" href="#plus-plans">Ver planes</a></p>' : ''}</header>
 ${isPlus ? `<section class="plus-daily"><h2>Crípticos Plus del día</h2><section class="game" id="game">${skeleton}</section></section>
 <section class="plus-compare" id="plus-compare" aria-live="polite"></section>` : ''}
 ${taste ? `<section class="plus-daily plus-taste" id="probar"><h2>Probá gratis el Críptico Plus de hoy</h2>
 <p class="muted">Uno de los 10 difíciles de hoy (dificultad 4 o 5), gratis para cualquier cuenta. Con Plus jugás los 10, todos los días.</p>
 ${req.user ? `<section class="game" id="game">${skeleton}</section>` : `<p><a class="btn primary" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_taste">Creá tu cuenta gratis y probalo</a></p>`}</section>` : ''}
-<section class="plus-perks" aria-label="Qué incluye"><ul>${perks.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
+<section class="plus-perks" aria-label="Qué incluye"><h2>Qué incluye Plus</h2><ul>${perks.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
 <section class="plus-plans" id="plus-plans" aria-label="Planes">
+  <article class="plan best" data-plan="yearly"><p class="tag-best">El más elegido · ahorrás 33%</p><h3>Anual</h3><p class="price"><b>USD 1</b> / mes</p><p class="muted small">Un solo pago de ${esc(y.price)} por año: pagás 8 meses y tenés 12. Menos de 3 centavos por día.</p><div class="plan-cta"></div></article>
   <article class="plan" data-plan="monthly"><h3>Mensual</h3><p class="price"><b>${esc(m.price)}</b> / ${esc(m.per)}</p><p class="muted small">Cancelás cuando quieras.</p><div class="plan-cta"></div></article>
-  <article class="plan best" data-plan="yearly"><p class="tag-best">Ahorrás 33%</p><h3>Anual</h3><p class="price"><b>${esc(y.price)}</b> / ${esc(y.per)}</p><p class="muted small">${esc(y.note)}: pagás 8 meses y tenés 12.</p><div class="plan-cta"></div></article>
 </section>
 ${isPlus ? '' : `<p class="plus-guarantee"><b>Garantía de 10 días:</b> si no te convence, escribinos y te devolvemos el pago completo. Cancelás cuando quieras, sin vueltas.</p>`}
 <section class="plus-faq"><h2>Preguntas frecuentes</h2>
+<details><summary>¿Cómo funciona la prueba gratis?</summary><p>Con un toque tu cuenta queda Plus durante unos días, sin tarjeta ni datos de pago. Cuando termina volvés solo al plan gratis: no hay nada que cancelar ni se cobra nada. Es una vez por cuenta.</p></details>
 <details><summary>¿Cómo pago?</summary><p>Con tarjeta de crédito o débito a través de Polar, que procesa el pago e incluye los impuestos de tu país. Nosotros nunca vemos tus datos de pago.</p></details>
 <details><summary>¿Puedo cancelar?</summary><p>Sí, cuando quieras, desde el enlace «Administrar o cancelar» de esta página o del correo de Polar. Seguís con Plus hasta el final del período que ya pagaste.</p></details>
 <details><summary>¿Y si me arrepiento?</summary><p>Si nos escribís dentro de los 10 días del primer pago, te devolvemos ese pago completo.</p></details>

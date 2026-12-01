@@ -48,6 +48,19 @@ Para probar sin cobrar: crear un descuento del 100% en Polar, o usar https://san
 
 ## Conseguir suscriptores (sin ventajas en torneos ni duelos)
 
+- **Prueba gratis sin tarjeta** (`growth.plus_trial_days` = 7; 0 la apaga): con un toque la cuenta queda Plus
+  N días (`users.plus_trial_at`, `plus_until`). Una vez por cuenta y nunca a quien ya tuvo una suscripción.
+  Al terminar vuelve sola al plan gratis: no hay nada que cancelar ni se cobra. Se ofrece arriba de
+  /es/plus («Probá Plus 7 días gratis»), en la invitación al resolver («Activar 7 días gratis»), en la
+  tarjeta de la prueba del día y en la invitación a crear cuenta («Y de regalo: 7 días de Plus»). Sin
+  cuenta, «Creá tu cuenta y probá 7 días gratis» lleva a /es/cuenta?via=plus_trial, que activa la prueba
+  al registrarse. Durante la prueba se puede pagar (el checkout solo se bloquea con una suscripción
+  vigente). Faltando 2 días o menos, y hasta 14 días después de terminar, una barra arriba del contenido
+  avisa y lleva a los planes. API: `POST /api/billing/plus/trial`. Contadores: `plus_trial_started`,
+  `plus_trial_banner_shown` / `_click`, `plus_trial_subscribed` (compras de cuentas que la habían hecho).
+- **Medición liviana**: Actions → «Auditoría de embudo» con «Solo la auditoría liviana de Plus» corre
+  `scripts/audit-plus.js` (solo tablas chicas de contadores y totales; no recorre partidas).
+
 - **Prueba gratis del día** (`growth.plus_taste`): cualquier cuenta sin Plus juega gratis el primero de
   los 10 Crípticos Plus del día, en /es/plus («Probá gratis…»). Al terminarlo ve cuántos le quedan y el
   botón «Quiero los 10». Si después se suscribe, ese críptico ya cuenta como jugado. Sin cuenta, la

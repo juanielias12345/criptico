@@ -244,9 +244,73 @@ test('cuenta: untilFor según el estado de Polar', () => {
   assert.equal(PLUS.statusOf({ status: 'trialing' }), 'on_trial');
 });
 
+test('prueba gratis sin tarjeta: un toque da Plus N días, una sola vez, y se puede pasar a pago durante la prueba', async () => {
+  configure();
+  await setSetting(env.db, 'billing.polar', true, null);
+  assert.equal((await client(env.base).post('/api/billing/plus/trial', {})).status, 401, 'sin cuenta no hay prueba');
+  const caro = await player('caro_trial');
+  let st = await caro.c.get('/api/billing/plus');
+  assert.equal(st.json.trial.days, 7);
+  assert.equal(st.json.trial.can_start, true);
+  const page = await caro.c.get('/es/plus');
+  assert.match(page.text, /id="plus-trial-start"/, 'la página ofrece la prueba');
+  assert.match(page.text, /Probá Plus 7 días gratis/);
+
+  const r = await caro.c.post('/api/billing/plus/trial', {});
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.json.days, 7);
+  const left = (Date.parse(r.json.until) - Date.now()) / 86400000;
+  assert.ok(left > 6.9 && left <= 7, 'dura 7 días');
+  st = await caro.c.get('/api/billing/plus');
+  assert.equal(st.json.active, true);
+  assert.equal(st.json.trial.active, true);
+  assert.equal(st.json.trial.can_start, false);
+  assert.equal(st.json.trial.ends, r.json.until);
+  assert.equal((await caro.c.get('/api/plus/comparison')).status, 200, 'con la prueba tiene los beneficios');
+  const mine = await caro.c.get('/es/plus');
+  assert.match(mine.text, /Tu prueba de Plus/);
+  assert.doesNotMatch(mine.text, /id="plus-trial-start"/);
+  assert.equal((await caro.c.post('/api/billing/plus/trial', {})).status, 409, 'una sola vez');
+
+  // Durante la prueba puede pagar; después ya no le vuelve a tocar la prueba.
+  const co = await caro.c.post('/api/billing/plus/checkout', { plan: 'monthly' });
+  assert.equal(co.status, 200, co.text);
+  polar.checkouts.pop();
+  const h = await hook(event('subscription.created', caro.user.id, {}, 'sub-9300'));
+  assert.equal(h.status, 200, JSON.stringify(h.json));
+  st = await caro.c.get('/api/billing/plus');
+  assert.equal(st.json.trial.active, false, 'pagando ya no está en prueba');
+  assert.equal(st.json.subscription.status, 'active');
+  assert.equal((await caro.c.post('/api/billing/plus/checkout', { plan: 'monthly' })).status, 409, 'con suscripción no paga dos veces');
+
+  // Prueba vencida: vuelve sola al plan gratis y no se repite.
+  const dani = await player('dani_trial');
+  assert.equal((await dani.c.post('/api/billing/plus/trial', {})).status, 200);
+  await env.db.run('UPDATE users SET plus_until = ? WHERE id = ?', [new Date(Date.now() - 1000).toISOString(), dani.user.id]);
+  st = await dani.c.get('/api/billing/plus');
+  assert.equal(st.json.active, false);
+  assert.equal(st.json.trial.used, true);
+  assert.equal(st.json.trial.can_start, false);
+  assert.equal((await dani.c.post('/api/billing/plus/trial', {})).status, 409);
+  assert.match((await dani.c.get('/es/plus')).text, /Tu prueba de Plus terminó/);
+
+  // Apagada desde Ajustes: no se ofrece ni se puede activar.
+  await setSetting(env.db, 'growth.plus_trial_days', 0, null);
+  const eli = await player('eli_trial');
+  assert.equal((await eli.c.post('/api/billing/plus/trial', {})).status, 404);
+  assert.doesNotMatch((await eli.c.get('/es/plus')).text, /id="plus-trial-start"/);
+  await setSetting(env.db, 'growth.plus_trial_days', 7, null);
+
+  const sum = await PLUS.adminSummary(env.db, { from: new Date(Date.now() - 86400000).toISOString(), to: new Date(Date.now() + 86400000).toISOString() });
+  assert.equal(sum.funnel.plus_trial_started >= 2, true);
+  assert.equal(sum.funnel.plus_trial_subscribed >= 1, true);
+  assert.equal(typeof sum.subscribers.trial_active, 'number');
+  await env.db.run("DELETE FROM rate_limits WHERE bucket LIKE 'register:%'");   // las pruebas siguientes crean más cuentas
+});
+
 test('embudo de Plus: los contadores de la interfaz y del servidor se aceptan', async () => {
   const UI = require('../src/services/uievents');
-  for (const k of ['plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss', 'plus_taste_start', 'plus_taste_done', 'plus_taste_click', 'plus_page_view', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed']) {
+  for (const k of ['plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss', 'plus_taste_start', 'plus_taste_done', 'plus_taste_click', 'plus_page_view', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed', 'plus_trial_started', 'plus_trial_banner_shown', 'plus_trial_banner_click', 'plus_trial_subscribed']) {
     assert.equal(await UI.bump(env.db, k), true, k);
   }
   const r = await client(env.base).post('/api/ui-event', { kind: 'plus_subscribed' });
@@ -254,6 +318,7 @@ test('embudo de Plus: los contadores de la interfaz y del servidor se aceptan', 
   const meta = await client(env.base).get('/api/meta');
   assert.equal(meta.json.growth.plus_taste, true);
   assert.equal(meta.json.growth.plus_upsell_after, 5);
+  assert.equal(meta.json.growth.plus_trial_days, 7);
 });
 
 test('panel: suscriptores, compras (quién y cuándo) y embudo de Plus', async () => {
