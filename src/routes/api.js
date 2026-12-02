@@ -56,7 +56,8 @@ module.exports = function api() {
       store_origin: await getSetting(db, 'privacy.store_origin'),
       growth: { direct_start: await getSetting(db, 'growth.direct_start'), signup_prompt: await getSetting(db, 'growth.signup_prompt'),
         signup_prompt_after: await getSetting(db, 'growth.signup_prompt_after'), next_step: await getSetting(db, 'growth.next_step'),
-        plus_taste: await getSetting(db, 'growth.plus_taste'), plus_upsell: await getSetting(db, 'growth.plus_upsell'), plus_upsell_after: await getSetting(db, 'growth.plus_upsell_after') } });
+        plus_taste: await getSetting(db, 'growth.plus_taste'), plus_upsell: await getSetting(db, 'growth.plus_upsell'), plus_upsell_after: await getSetting(db, 'growth.plus_upsell_after'),
+        plus_trial_days: await getSetting(db, 'growth.plus_trial_days') } });
   }));
 
   // Origen de la visita para un jugador o cuenta nueva. Solo si la política de privacidad

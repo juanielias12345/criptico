@@ -16,8 +16,10 @@ const CLIENT_KINDS = new Set([
   'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss',
   'plus_taste_start', 'plus_taste_done', 'plus_taste_click',
   'plus_page_view', 'plus_checkout_monthly', 'plus_checkout_yearly',
+  // Prueba gratis de 7 días: aviso de que termina o terminó (barra superior)
+  'plus_trial_banner_shown', 'plus_trial_banner_click',
 ]);
-const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed)$/;
+const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_subscribed)$/;
 
 async function bump(db, kind, at = now()) {
   if (!CLIENT_KINDS.has(kind) && !SERVER_KINDS.test(kind)) return false;

@@ -26,6 +26,7 @@ const PLANS = {
 const GRACE_MS = 3 * 86400000;          // margen si el cobro de la renovación se demora
 const SIGNATURE_TOLERANCE_S = 5 * 60;   // avisos con más de 5 minutos de diferencia se rechazan
 const SETTING = 'billing.polar';
+const TRIAL_SETTING = 'growth.plus_trial_days';
 
 const cfgOf = (config) => config.polar || {};
 const apiBase = (config) => (cfgOf(config).server === 'sandbox' ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1');
@@ -55,12 +56,42 @@ async function status(db, config, user) {
   const sub = user ? await db.get('SELECT plan, status, renews_at, ends_at, portal_url FROM subscriptions WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1', [user.id]) : null;
   const ok = await available(db, config);
   const ids = ok ? productIds(config) : {};
+  const days = await trialDays(db);
+  const paying = !!(sub && ['active', 'on_trial', 'past_due'].includes(sub.status));
   return {
-    available: ok, plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { ...p, available: ok && !!ids[k] }])),
+    available: ok,
+    trial: { days, can_start: !!(user && days > 0 && canTrial(user, sub)), active: !!(user && isPlus(user) && user.plus_trial_at && !paying),
+      used: !!(user && user.plus_trial_at), ends: user && user.plus_trial_at && !paying ? user.plus_until || null : null }, plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { ...p, available: ok && !!ids[k] }])),
     active: isPlus(user), until: user ? user.plus_until || null : null,
     subscription: sub ? { plan: sub.plan, status: sub.status, renews_at: sub.renews_at, ends_at: sub.ends_at } : null,
     manage_url: PORTAL_PATH,
   };
+}
+
+// ── Prueba gratis sin tarjeta (growth.plus_trial_days) ──
+// Un toque y la cuenta queda Plus N días. Una vez por cuenta y nunca a quien ya pagó Plus. Al terminar
+// vuelve sola al plan gratis: no hay nada que cancelar. Ver docs/PLUS.md.
+async function trialDays(db) {
+  const n = Number(await getSetting(db, TRIAL_SETTING));
+  return Number.isInteger(n) && n > 0 ? Math.min(n, 60) : 0;
+}
+const canTrial = (user, sub) => !!(user && !user.plus_trial_at && !isPlus(user) && !sub);
+async function startTrial(db, user) {
+  if (!user) throw new HttpError(401, 'login_required', 'Entrá o creá una cuenta gratis para probar Plus.');
+  const days = await trialDays(db);
+  if (!days) throw new HttpError(404, 'trial_off', 'La prueba gratis no está disponible ahora.');
+  if (isPlus(user)) throw new HttpError(409, 'already_active', 'Ya tenés Plus.');
+  if (user.plus_trial_at) throw new HttpError(409, 'trial_used', 'Ya usaste tu prueba gratis de Plus.');
+  if (await db.get('SELECT 1 FROM subscriptions WHERE user_id = ? LIMIT 1', [user.id])) throw new HttpError(409, 'trial_used', 'Ya usaste tu prueba gratis de Plus.');
+  const at = now();
+  const until = new Date(Date.parse(at) + days * 86400000).toISOString();
+  // Una sola vez aunque lleguen dos toques juntos.
+  const r = await db.run('UPDATE users SET plus_trial_at = ?, plus_until = ? WHERE id = ? AND plus_trial_at IS NULL AND (plus_until IS NULL OR plus_until < ?)',
+    [at, until, user.id, at]);
+  if (!r.changes) throw new HttpError(409, 'trial_used', 'Ya usaste tu prueba gratis de Plus.');
+  await UI.bump(db, 'plus_trial_started').catch(() => {});
+  await audit(db, { actorId: user.id, action: 'billing.trial', targetKind: 'user', targetId: user.id, details: { days, until } });
+  return { ok: true, days, until };
 }
 
 const authHeaders = (config) => ({ Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${cfgOf(config).accessToken}` });
@@ -71,7 +102,10 @@ async function checkout(db, config, user, plan = 'monthly', fetchImpl = fetch) {
   if (!(await available(db, config))) throw new HttpError(503, 'not_configured', 'El pago todavía no está disponible.');
   const product = productIds(config)[plan];
   if (!product) throw new HttpError(400, 'invalid_plan');
-  if (isPlus(user)) throw new HttpError(409, 'already_active', 'Ya sos Plus.');
+  // Durante la prueba gratis se puede pasar a pago; con una suscripción vigente, no.
+  if (isPlus(user) && await db.get(`SELECT 1 FROM subscriptions WHERE user_id = ? AND status IN ('active','on_trial','past_due') LIMIT 1`, [user.id])) {
+    throw new HttpError(409, 'already_active', 'Ya sos Plus.');
+  }
   const res = await fetchImpl(`${apiBase(config)}/checkouts/`, {
     method: 'POST', headers: authHeaders(config),
     body: JSON.stringify({ products: [product], external_customer_id: user.id, metadata: { user_id: user.id, plan },
@@ -181,7 +215,10 @@ async function handleWebhook(db, config, raw, headers) {
     if (user) await t.run('UPDATE users SET plus_until = ? WHERE id = ?', [until, user.id]);
     await t.run('INSERT OR IGNORE INTO payment_events (id, provider, kind) VALUES (?, ?, ?)', [eventId, 'polar', kind]);
   });
-  if (kind === 'subscription.created') await UI.bump(db, 'plus_subscribed').catch(() => {});
+  if (kind === 'subscription.created') {
+    await UI.bump(db, 'plus_subscribed').catch(() => {});
+    if (user && (await db.get('SELECT plus_trial_at FROM users WHERE id = ?', [user.id]))?.plus_trial_at) await UI.bump(db, 'plus_trial_subscribed').catch(() => {});
+  }
   await audit(db, { actorId: null, action: 'billing.subscription', targetKind: 'user', targetId: user ? user.id : null,
     details: { source: kind, plan, status: st, until } });
   return { ok: true, user: !!user, until };
@@ -191,7 +228,8 @@ async function handleWebhook(db, config, raw, headers) {
 // Lee tablas chicas (subscriptions, ui_events_daily) y cuenta usuarios Plus con un índice simple:
 // unas pocas lecturas por apertura del panel.
 const FUNNEL_KINDS = ['plus_page_view', 'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss', 'plus_taste_start', 'plus_taste_done',
-  'plus_taste_click', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed'];
+  'plus_taste_click', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed',
+  'plus_trial_started', 'plus_trial_banner_shown', 'plus_trial_banner_click', 'plus_trial_subscribed'];
 const MONTHLY_USD = { monthly: 1.5, yearly: 1 };   // ingreso mensual equivalente por plan (USD 12 / 12)
 async function adminSummary(db, { from, to }) {
   const at = now();
@@ -200,6 +238,8 @@ async function adminSummary(db, { from, to }) {
   const byPlan = { monthly: 0, yearly: 0 };
   for (const r of active) byPlan[r.plan] = Number(r.n || 0);
   const plusUsers = Number((await db.get('SELECT COUNT(*) AS n FROM users WHERE plus_until > ?', [at])).n || 0);
+  const trials = await db.get(`SELECT SUM(CASE WHEN plus_until > ? THEN 1 ELSE 0 END) AS active, COUNT(*) AS total FROM users u
+    WHERE plus_trial_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = u.id)`, [at]);
   const cancelling = Number((await db.get(`SELECT COUNT(DISTINCT s.user_id) AS n FROM subscriptions s JOIN users u ON u.id = s.user_id
     WHERE u.plus_until > ? AND s.status = 'cancelled'`, [at])).n || 0);
   const subs = await db.all(`SELECT s.id, s.plan, s.status, s.renews_at, s.ends_at, s.created_at, s.updated_at, s.provider, u.id AS user_id, u.username, u.display_name, u.plus_until
@@ -212,6 +252,7 @@ async function adminSummary(db, { from, to }) {
   for (const r of rows) { totals[r.kind] += Number(r.n || 0); (days[r.day] = days[r.day] || {})[r.kind] = Number(r.n || 0); }
   return {
     subscribers: { total: byPlan.monthly + byPlan.yearly, monthly: byPlan.monthly, yearly: byPlan.yearly, cancelling, plus_users: plusUsers,
+      trial_active: Number(trials.active || 0), trial_total: Number(trials.total || 0),
       mrr_usd: Math.round((byPlan.monthly * MONTHLY_USD.monthly + byPlan.yearly * MONTHLY_USD.yearly) * 100) / 100 },
     period: { new_subscriptions: subs.filter((x) => inPeriod(x.created_at)).length,
       cancellations: subs.filter((x) => ['cancelled', 'expired'].includes(x.status) && inPeriod(x.updated_at)).length },
@@ -277,4 +318,4 @@ async function comparison(db, user, lang = 'es') {
   return { days: BENCH_DAYS, computed_at: community.length ? community[0].computed_at : null, rows };
 }
 
-module.exports = { benchmarks, comparison, PLANS, configured, available, isPlus, status, checkout, portal, handleWebhook, untilFor, statusOf, SETTING, adminSummary, FUNNEL_KINDS };
+module.exports = { trialDays, startTrial, benchmarks, comparison, PLANS, configured, available, isPlus, status, checkout, portal, handleWebhook, untilFor, statusOf, SETTING, adminSummary, FUNNEL_KINDS };

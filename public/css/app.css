@@ -1010,3 +1010,12 @@ dialog::backdrop { background: var(--scrim); }
 .about-mech h3 { margin: var(--s-5) 0 var(--s-3); font-size: var(--t-lg); }
 .play-about, .arena-rules { margin-top: var(--s-7); }
 .article-index .name { font-size: var(--t-lg); }
+
+/* Prueba gratis de Plus (docs/PLUS.md) */
+.plus-trial-cta { margin-top: var(--s-4); }
+.plus-trial-cta .btn { white-space: normal; max-width: 100%; text-align: center; }
+.plus-trial-cta .small { margin-top: var(--s-2); }
+.plus-perks h2 { margin-bottom: var(--s-3); }
+.plus-trial-bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.plus-trial-bar a { flex: 1 1 auto; color: inherit; font-weight: 600; }
+.plus-trial-bar .btn { margin-left: auto; }

@@ -681,9 +681,13 @@
       ['Empezaron la prueba gratis del día', f.plus_taste_start, rate(f.plus_taste_start, f.plus_page_view) + ' de las visitas'],
       ['… la terminaron', f.plus_taste_done, rate(f.plus_taste_done, f.plus_taste_start) + ' de las empezadas'],
       ['… tocaron «Quiero los 10»', f.plus_taste_click, rate(f.plus_taste_click, f.plus_taste_done) + ' de las terminadas'],
+      ['Activaron la prueba gratis de Plus (sin tarjeta)', f.plus_trial_started, rate(f.plus_trial_started, f.plus_page_view) + ' de las visitas'],
+      ['… vieron el aviso de fin de prueba', f.plus_trial_banner_shown, ''],
+      ['… lo tocaron', f.plus_trial_banner_click, rate(f.plus_trial_banner_click, f.plus_trial_banner_shown) + ' de los avisos'],
       ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],
       ['Se abrió la página de pago', f.plus_checkout_created, rate(f.plus_checkout_created, checkout) + ' de los clics'],
       ['Compraron (suscripciones nuevas)', f.plus_subscribed, rate(f.plus_subscribed, f.plus_checkout_created) + ' de los pagos abiertos'],
+      ['… de ellas, cuentas que habían hecho la prueba gratis', f.plus_trial_subscribed, rate(f.plus_trial_subscribed, f.plus_trial_started) + ' de las pruebas'],
     ];
     const max = Math.max(1, ...steps.map((x) => x[1]));
     const series = [{ k: 'plus_page_view', t: 'Visitas a Plus' }, { k: 'plus_upsell_click', t: 'Clics en la invitación' }, { k: 'plus_checkout', t: 'Clics en pagar' }, { k: 'plus_subscribed', t: 'Compras' }];
@@ -694,6 +698,7 @@
         kpi('Suscriptores activos', S.total, { def: 'Cuentas con una suscripción que se renueva (mensual o anual) y Plus vigente. Sin las canceladas.' }),
         kpi('Mensuales / anuales', nf(S.monthly, 0) + ' / ' + nf(S.yearly, 0), { txt: true, fmt: (v) => v }),
         kpi('Ingreso mensual estimado', S.mrr_usd, { fmt: usd, def: 'Mensuales × USD 1,50 + anuales × USD 1 (USD 12 / 12). Antes de comisiones e impuestos; el dato exacto está en Polar.' }),
+        kpi('En prueba gratis ahora', S.trial_active, { def: 'Cuentas con la prueba gratis de Plus vigente y sin suscripción. Total histórico de pruebas: ' + nf(S.trial_total, 0) + '.' }),
         kpi('Cancelaron (siguen hasta fin de período)', S.cancelling, { warn: true }),
         kpi('Compras en el período', d.period.new_subscriptions, { def: 'Suscripciones nuevas creadas en el período elegido.' }),
         kpi('Bajas en el período', d.period.cancellations, { warn: true })),
