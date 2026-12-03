@@ -303,7 +303,7 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
   // Títulos y descripciones para buscadores: apuntan a «crípticos», «crucigrama críptico» y «críptico del día».
   const SEO = {
     es: {
-      home: ['Críptico: juego de crípticos en español, gratis y sin límite | Play Crípticos', 'Jugá al críptico en español: crípticos infinitos y gratis, ayudas progresivas y explicación paso a paso de cada solución. Sin registro y para todo el mundo hispanohablante.'],
+      home: ['Críptico en español: juego gratis, sin límite y críptico del día | Play Crípticos', 'Jugá al críptico en español: críptico del día y crípticos infinitos y gratis, con ayudas progresivas y explicación paso a paso de cada solución. Sin registro, para todo el mundo hispanohablante.'],
       play: ['Juego de crípticos infinito: jugar online gratis | Play Crípticos', 'Juego de crípticos infinitos en español para jugar online, sin registro y sin límite. Elegí la dificultad, pedí pistas y mirá la explicación de cada solución.'],
       daily: ['Críptico del día de hoy: crucigrama críptico diario gratis | Play Crípticos', 'El críptico del día: una pista de crucigrama críptico nueva cada día, gratis y la misma para todos. Resolvelo hoy, compartí tu resultado y jugá los crípticos diarios anteriores.'],
       archive: ['Archivo de crípticos en español | Play Crípticos', 'Todos los crípticos publicados, con filtros por dificultad, tema y mecanismo: anagramas, palabras ocultas, iniciales y más.'],
@@ -489,8 +489,14 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
   <p class="cal-legend"><span><i></i>${esc(t(lang, 'cal_available'))}</span>${rows.length ? '' : `<span>${esc(t(lang, 'cal_none'))}</span>`}</p>
 </section>
 ${lang === 'es' ? `<section class="prose daily-about"><h2>Qué es el críptico del día</h2>
-<p>El críptico del día es una pista de crucigrama críptico nueva cada jornada, la misma para todos los que juegan. Se renueva a las 00:00 UTC, se juega gratis y sin registro, y tiene ayudas progresivas y la explicación de la solución.</p>
-<p>¿Querés más? En <a href="${P('play')}">el modo infinito</a> tenés crípticos ilimitados, y si recién empezás, la <a href="${P('help')}">guía para resolver crípticos</a> te explica cada mecanismo.</p></section>` : ''}`,
+<p>El <strong>críptico del día</strong> es una pista de crucigrama críptico nueva cada jornada, la misma para todos los que juegan. Se renueva a las 00:00 UTC, se juega gratis y sin registro, y tiene ayudas progresivas y la explicación completa de la solución.</p>
+<p>Un críptico es una pista que se lee de dos maneras al mismo tiempo: una superficie que parece hablar de una cosa, y unas instrucciones ocultas que llevan a una palabra. Cuando el mecanismo da la misma respuesta que la definición, el críptico está resuelto. Esa doble lectura es lo que lo hace distinto de un crucigrama común.</p>
+<h3>Cómo funciona</h3>
+<p>Cada día a las 00:00 UTC aparece una pista nueva. Es la misma para todos los jugadores del mundo que tengan el español configurado, lo que permite comparar resultados y hablar de la pista sin spoilear a nadie. Las ayudas son progresivas: la primera marca cuál parte de la pista es la definición; la segunda da la primera letra de la respuesta.</p>
+<p>Debajo del críptico del día encontrás el <strong>calendario mensual</strong>: un casillero por cada día con tu resultado. Los crípticos de días anteriores se pueden seguir resolviendo aunque no sumen a la racha del día.</p>
+<h3>Mecanismos más frecuentes</h3>
+<p>El críptico del día puede usar cualquier mecanismo: anagramas (las letras de una palabra se reordenan), palabras ocultas (la respuesta está escrita dentro de otras palabras), inversiones (se lee al revés), charadas (se arma sumando piezas) o letras cambiadas. Si un mecanismo te resulta nuevo, la <a href="${P('help')}">guía para resolver crípticos</a> tiene una lección con ejemplos para cada uno.</p>
+<p>¿Querés más después del críptico del día? En <a href="${P('play')}">el modo infinito</a> tenés crípticos ilimitados por nivel de dificultad, y si recién empezás, el artículo <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}`,
       });
     }));
 
