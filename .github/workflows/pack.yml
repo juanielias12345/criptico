@@ -1,0 +1,47 @@
+# Paquetes de crípticos editoriales (data/packs/<nombre>/*.txt, ver docs/PAQUETES.md).
+# Corre solo cuando un cambio en data/packs llega a main, y también a mano:
+# Actions → "Cargar paquete de crípticos" → Run workflow. Es idempotente: lo ya
+# cargado se descarta como duplicado.
+# Necesita los secretos DATABASE_URL y DATABASE_AUTH_TOKEN.
+name: Cargar paquete de crípticos
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/packs/**']
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: Nombre del paquete (carpeta de data/packs)
+        required: true
+        default: dificiles-1
+      mode:
+        description: publicar (lo que pasa todos los controles se publica) o revision (todo queda pendiente)
+        required: false
+        default: publicar
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clue-bank
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev
+      - name: Validar el paquete
+        run: node scripts/pack.js check "${{ inputs.pack || 'dificiles-1' }}"
+      - name: Cargar en producción
+        run: node scripts/pack.js run "${{ inputs.pack || 'dificiles-1' }}" ${{ inputs.mode == 'revision' && '--review' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_AUTH_TOKEN: ${{ secrets.DATABASE_AUTH_TOKEN }}
+          SITE_URL: https://playcripticos.com
