@@ -86,7 +86,7 @@ const indicators = {
 // Palabras de enlace aceptadas entre definición y juego de palabras.
 const linkWords = ['para', 'por', 'de', 'del', 'en', 'y', 'es', 'que', 'con', 'da', 'dan', 'hace', 'se', 'a', 'al',
   'el', 'la', 'los', 'las', 'un', 'una', 'lo', 'forma', 'forman', 'son', 'resulta', 'donde', 'como', 'ante', 'o', 'hacia',
-  'regala', 'su', 'sus', 'le', 'les', 'me', 'te', 'mi', 'nos', 'pero', 'cuando', 'si', 'tras', 'sobre'];
+  'regala', 'e', 'u', 'su', 'sus', 'le', 'les', 'me', 'te', 'mi', 'nos', 'pero', 'cuando', 'si', 'tras', 'sobre'];
 
 // Rasgos fonéticos por variante. Seseo: Z/C(e,i) suenan como S. Yeísmo: LL suena como Y.
 function phoneticKey(word, features = []) {
