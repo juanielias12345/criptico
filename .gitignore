@@ -3,6 +3,7 @@ data/*
 !data/lexicon/
 !data/marketing/
 !data/social/
+!data/packs/
 *.db
 *.db-*
 .env
