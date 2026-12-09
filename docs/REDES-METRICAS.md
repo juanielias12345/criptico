@@ -107,3 +107,50 @@ Videos «Nivel Plus» de 8,6 s (`scripts/social/relampago/plus-serie.json`, `nod
 No publicar los borradores del video v6 (dicen «Muy pronto»).
 
 Medición: en /admin → «Plus: suscriptores y embudo» (visitas a /es/plus, prueba gratis, checkout, altas) y visitas con `utm_campaign=plus`.
+
+## 7. Medición 20/11–1/12 y calendario 4/12–17/12
+
+### Qué mostraron los números
+
+| Red | Seguidores | Lo que rindió | Lo que no |
+|---|---|---|---|
+| Instagram | 1.055 → 2.105 (se duplicó) | Imagen del críptico de las 09:00 (alcance 1,2k–22,7k, la que trae seguidores); «Dos para el finde» (~3k); carrusel «Así se resuelve» (1,5–1,9k); reel de la solución (1,1–3,2k); reels Plus (1,3–2,8k) | Relámpago como trial reel (~150); carrusel «Cómo funciona» (0,4–1k); «Soluciones del finde» como post (0,4–0,7k) |
+| TikTok | 854 → 994 | Relámpago los primeros días (6,3k / 8,0k / 6,8k); Plus (0,7–1,1k) | Relámpago se gastó (0,2–0,9k); críptico diario (0,1–1,2k) |
+| YouTube | 5 → 10 | 1–3,3k vistas por día, ya publica bien | — |
+| Facebook | 5 → 12 | — | Casi sin alcance |
+
+Plus: nadie compró todavía.
+
+### Qué cambia del 4/12 al 17/12 (176 piezas: IG 66, FB 46, TT 32, YT 32)
+
+- **Relámpago** sigue (r15–r28, respuestas cortas y fáciles, que es lo que se viralizó) pero en IG pasa de trial reel a **reel normal a las 12:30** (el trial no llegaba a nadie). TT y YT a las 10:00, FB 12:45.
+- **CTA de Plus en cada críptico de las 09:00 de IG**, la pieza de más alcance: «¿Querés uno más difícil? Probá gratis el Plus del día en playcripticos.com/es/plus».
+- **4 videos Nivel Plus nuevos** (p7–p10, `plus-serie-2.json`) el 5, 9, 12 y 16/12 a las 16:00 en las 4 redes, con `utm_campaign=plus` en FB y YT.
+- **Fuera los carruseles «Cómo funciona»** (4 y 9/12) por bajo alcance, y los del 14 y 16/12 porque nombraban una región.
+- **«Soluciones del finde» pasa a historia** del domingo 12:00.
+- Se mantienen: críptico 09:00 IG / 09:30 FB, reel de la solución 21:00 IG y YT, historia de la solución 21:05, FB reel 21:15, TikTok diario 18:00, «Dos para el finde» sábado 12:00, «Así se resuelve» jueves 13:00.
+- El críptico del 5/12 se reescribió («Cantan gorriones y esconden un baile de salón (5)», TANGO) para no nombrar región.
+
+Generado con `python3 scripts/social/relampago/calendario-2.py <sha>`; datos en `data/social/semanas-04-12.json`; medios fijados al commit 3a67532.
+
+### Comparación 20/11–3/12 vs 23/10–10/11 (medida el 4/12)
+
+| Métrica | 23/10–10/11 | 20/11–3/12 |
+|---|---|---|
+| TikTok: videos publicados | 23 | 33 |
+| TikTok: vistas medianas por video | 1.327 | 754 |
+| TikTok: % de videos con más de 1.000 vistas | 87 % | 18 % |
+| TikTok: vistas totales | 121.863 | 41.420 |
+| TikTok: videos de 8 s (Relámpago y Plus) | — | mediana 838, 28 % > 1.000 |
+| TikTok: video largo de 16 s | mediana 1.327 | mediana 700, 7 % > 1.000 |
+| TikTok: seguidores nuevos por semana | ~240 (2 → 657) | ~85 (854 → 1.027) |
+| Instagram: seguidores nuevos por semana | ~200 (419 → 958) | ~600 (1.056 → 2.252) |
+| Instagram: alcance de trial reels Relámpago | — | ~150 |
+
+Lectura: Instagram triplicó el ritmo de seguidores gracias a la imagen del críptico de las 09:00. TikTok cayó: publicar más videos repartió y bajó las vistas. Relámpago (8 s) rinde más que el video de 16 s, así que pasa a ser el formato principal en TikTok, como decía la regla de la sección 5. Pero solo los 3 primeros días pasaron de 6.000; después se gastó. Para enero conviene variar el gancho o el formato, en vez de sumar más videos iguales.
+
+Visitas al sitio desde redes y el embudo de Plus (`utm_campaign=plus`) no se pueden leer desde acá: se ven en /admin → «Plus: suscriptores y embudo».
+
+### Próxima medición
+
+Después del 17/12: alcance del reel Relámpago en IG (normal vs. trial), pruebas gratis de Plus desde IG (/admin → «Plus: suscriptores y embudo») y si TikTok recupera con las series nuevas.
