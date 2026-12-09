@@ -1,0 +1,26 @@
+[
+ {
+  "id": "p11",
+  "date": "2026-12-21",
+  "dir": "plus",
+  "answer": "MARIPOSA",
+  "clue_text": "Océano, uno y descansa: insecto de colores (8)",
+  "mechanism": "charade",
+  "why": "MAR + I (uno en romanos) + POSA = MARIPOSA. Definición: «insecto de colores».",
+  "hook": "<span style=\"color:#8a5c0c\">Nivel Plus</span><br>¿Lo sacás en 5 segundos?",
+  "end_title": "Hay 10 así por día en Plus 💎",
+  "end_line": "Probalo 7 días gratis, sin tarjeta: playcripticos.com/es/plus"
+ },
+ {
+  "id": "p12",
+  "date": "2026-12-28",
+  "dir": "plus",
+  "answer": "SACAPUNTAS",
+  "clue_text": "Extrae extremos: afila el lápiz (10)",
+  "mechanism": "charade",
+  "why": "SACA + PUNTAS = SACAPUNTAS. Definición: «afila el lápiz».",
+  "hook": "<span style=\"color:#8a5c0c\">Nivel Plus</span><br>¿Lo sacás en 5 segundos?",
+  "end_title": "Hay 10 así por día en Plus 💎",
+  "end_line": "Probalo 7 días gratis, sin tarjeta: playcripticos.com/es/plus"
+ }
+]
