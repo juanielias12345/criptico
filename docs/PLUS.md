@@ -58,6 +58,18 @@ Para probar sin cobrar: crear un descuento del 100% en Polar, o usar https://san
   vigente). Faltando 2 días o menos, y hasta 14 días después de terminar, una barra arriba del contenido
   avisa y lleva a los planes. API: `POST /api/billing/plus/trial`. Contadores: `plus_trial_started`,
   `plus_trial_banner_shown` / `_click`, `plus_trial_subscribed` (compras de cuentas que la habían hecho).
+- **Cuenta nueva = prueba incluida** (`growth.plus_trial_on_signup`, encendido): el formulario de registro del sitio
+  pide `plus_trial: true` y la cuenta nace con N días de Plus (contador `plus_trial_signup`). El formulario lo dice
+  («Tu cuenta incluye 7 días de Plus gratis») y la invitación a crear cuenta lo pone en el título y el botón
+  («Crear cuenta + 7 días de Plus»). Al registrarse va a /es/plus?bienvenida=1 a jugar los 10 de hoy (salvo que
+  tenga partidas del navegador para sumar: entonces al perfil). Apagado, solo la activa quien llega con
+  `via=plus_trial`. Sin `plus_trial` (API, otros clientes) no se activa.
+- **Regalo para cuentas que nunca la probaron** (`growth.plus_gift_bar`): barra arriba del contenido, una vez por
+  sesión, «Tenés 7 días de Plus de regalo» con «Activarlos»; «×» la calla 7 días. Contadores `plus_gift_*`.
+- **Sin cuenta, al terminar el diario**: el aviso del próximo suma «¿Querés más? 7 días de Plus gratis» → crear
+  cuenta con la prueba. Contadores `plus_anon_shown` / `_click`.
+- **Durante la prueba**: al resolver en modo libre, una vez por sesión, «Tus crípticos Plus de hoy te esperan»
+  (contadores `plus_trial_nudge_*`). La prueba solo convence si se juegan los crípticos Plus.
 - **Medición liviana**: Actions → «Auditoría de embudo» con «Solo la auditoría liviana de Plus» corre
   `scripts/audit-plus.js` (solo tablas chicas de contadores y totales; no recorre partidas).
 

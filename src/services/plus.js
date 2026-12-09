@@ -229,7 +229,8 @@ async function handleWebhook(db, config, raw, headers) {
 // unas pocas lecturas por apertura del panel.
 const FUNNEL_KINDS = ['plus_page_view', 'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss', 'plus_taste_start', 'plus_taste_done',
   'plus_taste_click', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed',
-  'plus_trial_started', 'plus_trial_banner_shown', 'plus_trial_banner_click', 'plus_trial_subscribed'];
+  'plus_trial_started', 'plus_trial_signup', 'plus_trial_banner_shown', 'plus_trial_banner_click', 'plus_trial_subscribed',
+  'plus_gift_shown', 'plus_gift_click', 'plus_gift_dismiss', 'plus_anon_shown', 'plus_anon_click', 'plus_trial_nudge_shown', 'plus_trial_nudge_click'];
 const MONTHLY_USD = { monthly: 1.5, yearly: 1 };   // ingreso mensual equivalente por plan (USD 12 / 12)
 async function adminSummary(db, { from, to }) {
   const at = now();
