@@ -120,6 +120,24 @@ module.exports = function admin() {
     res.json(out);
   }));
 
+  // Auditoría masiva: marca audit_status='ok' en las claves generadas publicadas que
+  // superen los filtros opcionales (language_code, difficulty). Devuelve el recuento.
+  r.post('/clues/bulk-audit', need('catalog.write'), a(async (req, res) => {
+    const { language_code, difficulty, limit = 500 } = req.body || {};
+    const db = req.app.locals.db;
+    const where = ["status = 'published'", "origin = 'generated'", "audit_status IS NULL OR audit_status = 'pending'"];
+    const args = [];
+    if (language_code) { where.push('language_code = ?'); args.push(language_code); }
+    if (difficulty) { where.push('difficulty = ?'); args.push(Number(difficulty)); }
+    args.push(Math.min(Number(limit) || 500, 2000));
+    const rows = await db.all(`SELECT id FROM clues WHERE ${where.join(' AND ')} LIMIT ?`, args);
+    if (!rows.length) return res.json({ updated: 0 });
+    const ids = rows.map((r) => r.id);
+    await db.run(`UPDATE clues SET audit_status = 'ok', updated_at = datetime('now') WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
+    await log(req, 'clue.bulk_audit', 'clue', null, { count: ids.length, language_code, difficulty });
+    res.json({ updated: ids.length });
+  }));
+
   r.post('/clues/:id/status', need('catalog.write'), a(async (req, res) => {
     const status = (req.body || {}).status;
     if (!['draft', 'review', 'published', 'disabled'].includes(status)) throw new HttpError(400, 'invalid_status');

@@ -13,6 +13,14 @@ const GUIDE = require('../views/guide');
 const FAQ = require('../views/faq');
 const ARTICLES = require('../views/articles');
 const ABOUT = require('../views/about');
+
+// Artículo editorial relacionado a cada mecanismo (para enlazar desde la página de críptico).
+const MECH_ARTICLE = {
+  anagram: 'el-anagrama-en-cripticos',
+  hidden: 'palabra-oculta-en-cripticos',
+  charade: 'charada-y-combinaciones-en-cripticos',
+  combination: 'charada-y-combinaciones-en-cripticos',
+};
 const { legalHtml, legalTitle } = require('../views/legal-md');
 const LEGAL = require('../db/legal-global');
 const { indicators: ES_INDICATORS } = require('../lib/lang/es');
@@ -607,7 +615,9 @@ ${source ? `<p class="attribution">${esc(t(lang, 'source'))}: <a href="${esc(c.s
 ${pub.author && c.origin === 'community' ? `<p class="attribution">${esc(t(lang, 'by'))} ${esc(pub.author)}</p>` : ''}
 ${G ? `<section class="section about-mech" aria-labelledby="mech-h"><h2 id="mech-h">${esc(t(lang, 'mech_' + pub.mechanism))}</h2><p>${esc(t(lang, 'mechhelp_' + pub.mechanism))} <a href="${href(lang, 'guide', '/' + G.slug)}">${esc(GUIDE[lang].guide_link)}</a></p>
 ${G.intro ? `<p>${esc(G.intro[G.intro.length - 1])}</p>` : ''}
-${G.example && G.example.answer !== String(c.answer || '').toUpperCase() ? `<h3>${esc(GUIDE[lang].example_t)}</h3>${tryWidget(G.example, lang)}` : ''}</section>` : ''}
+${G.example && G.example.answer !== String(c.answer || '').toUpperCase() ? `<h3>${esc(GUIDE[lang].example_t)}</h3>${tryWidget(G.example, lang)}` : ''}
+${lang === 'es' && MECH_ARTICLE[pub.mechanism] ? `<p><a href="${P('articles')}/${MECH_ARTICLE[pub.mechanism]}">→ Leer artículo completo sobre ${esc(t(lang, 'mech_' + pub.mechanism).toLowerCase())}</a></p>` : ''}</section>` : ''}
+${lang === 'es' ? `<section class="section prose" aria-labelledby="how-h"><h2 id="how-h">Cómo resolver este críptico</h2><p>Este críptico es de tipo <strong>${esc(t(lang, 'mech_' + pub.mechanism))}</strong>, nivel ${esc(t(lang, 'diff_' + pub.difficulty).toLowerCase())}. Para resolverlo, buscá primero la parte de la pista que funciona como definición (está al principio o al final de la frase) y luego identificá el indicador del mecanismo. El número entre paréntesis indica cuántas letras tiene la respuesta.</p><p>Si te trabás, el juego tiene ayudas progresivas: la primera te marca la definición, la segunda te da la letra inicial. La explicación completa aparece después de resolver o de pedir la solución.</p><p>¿Recién empezás con los crípticos? El artículo <a href="${P('articles')}/cripticos-para-principiantes">crípticos para principiantes</a> explica todo desde cero, y <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}
 ${related.length ? `<section class="section" aria-labelledby="rel-h"><h2 id="rel-h">${esc(GUIDE[lang] ? GUIDE[lang].related_t : t(lang, 'try_more'))}</h2><ul class="clue-list">${related.map((x) => clueRow(x, lang, cats)).join('')}</ul></section>` : ''}`,
       });
     }));
