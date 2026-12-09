@@ -102,8 +102,19 @@
     });
   }
 
+  // Recién activada la prueba (al crear la cuenta o desde la barra de regalo): bienvenida y directo al juego.
+  function welcome() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('bienvenida') !== '1') return;
+    history.replaceState(null, '', location.pathname);
+    toast('¡Listo! Tu prueba de Plus empezó. Arrancá por el primero de los 10 de hoy.');
+    const g = $('#game');
+    if (g) setTimeout(() => g.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+  }
+
   // Vista de la página para medir el embudo (una vez por sesión del navegador).
   try { if (!sessionStorage.getItem('pc_plus_view')) { sessionStorage.setItem('pc_plus_view', '1'); uiEvent('plus_page_view'); } } catch (e) { /* sin almacenamiento */ }
   trialButton();
+  welcome();
   returnFromCheckout().then(() => Promise.all([plans(), comparison()]));
 })();

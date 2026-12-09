@@ -17,6 +17,7 @@ const track = require('../services/tracking');
 const people = require('../services/people');
 const { classify } = require('../lib/origin');
 const uiEvents = require('../services/uievents');
+const PLUS = require('../services/plus');
 
 const a = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -57,7 +58,8 @@ module.exports = function api() {
       growth: { direct_start: await getSetting(db, 'growth.direct_start'), signup_prompt: await getSetting(db, 'growth.signup_prompt'),
         signup_prompt_after: await getSetting(db, 'growth.signup_prompt_after'), next_step: await getSetting(db, 'growth.next_step'),
         plus_taste: await getSetting(db, 'growth.plus_taste'), plus_upsell: await getSetting(db, 'growth.plus_upsell'), plus_upsell_after: await getSetting(db, 'growth.plus_upsell_after'),
-        plus_trial_days: await getSetting(db, 'growth.plus_trial_days') } });
+        plus_trial_days: await getSetting(db, 'growth.plus_trial_days'), plus_trial_on_signup: await getSetting(db, 'growth.plus_trial_on_signup'),
+        plus_gift_bar: await getSetting(db, 'growth.plus_gift_bar') } });
   }));
 
   // Origen de la visita para un jugador o cuenta nueva. Solo si la política de privacidad
@@ -252,8 +254,18 @@ module.exports = function api() {
     const via = b.via === 'post_solve' ? 'post_solve' : null;
     if (via) await db.run('UPDATE users SET signup_via = ? WHERE id = ?', [via, s.user.id]);
     await uiEvents.bump(db, via ? 'signup_completed_post_solve' : 'signup_completed');
+    // Cuenta nueva con la prueba de Plus incluida (growth.plus_trial_on_signup): la pide el formulario del
+    // sitio con plus_trial: true; desde «Creá tu cuenta y probá Plus» se pide aunque el ajuste esté apagado.
+    let plusTrial = null;
+    if (b.plus_trial === true && (b.via === 'plus_trial' || await getSetting(db, 'growth.plus_trial_on_signup'))) {
+      try {
+        plusTrial = await PLUS.startTrial(db, { ...s.user, plus_trial_at: null, plus_until: null });
+        await uiEvents.bump(db, 'plus_trial_signup');
+        s.user = { ...s.user, plus_trial_at: new Date().toISOString(), plus_until: plusTrial.until };
+      } catch (e) { plusTrial = null; }
+    }
     cookie(res, req.app.locals.config, 'sid', s.token, { maxAge: 30 * 86400 });
-    res.status(201).json({ user: s.user, csrf: s.csrf, link_offer: await linkOffer(db, req.playerId) });
+    res.status(201).json({ user: s.user, csrf: s.csrf, link_offer: await linkOffer(db, req.playerId), plus_trial: plusTrial });
   }));
   r.post('/auth/login', a(async (req, res) => {
     const db = req.app.locals.db;

@@ -343,3 +343,29 @@ test('panel: suscriptores, compras (quién y cuándo) y embudo de Plus', async (
   assert.ok(Array.isArray(r.json.days));
   assert.equal((await buyer.c.get('/api/admin/analytics/plus')).status, 403, 'un jugador no ve el panel');
 });
+
+test('cuenta nueva con la prueba de Plus incluida (growth.plus_trial_on_signup)', async () => {
+  const c = client(env.base);
+  const r = await c.post('/api/auth/register', { username: 'nueva_con_plus', password: 'Contraseña-segura-123', accept: true, plus_trial: true });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.plus_trial.days, 7);
+  assert.ok(Date.parse(r.json.user.plus_until) > Date.now(), 'la sesión ya viene con Plus');
+  const st = await c.get('/api/billing/plus');
+  assert.equal(st.json.trial.active, true);
+  assert.equal(st.json.trial.can_start, false);
+  // Sin pedirla (API, otros clientes) no se activa.
+  const sin = await client(env.base).post('/api/auth/register', { username: 'nueva_sin_plus', password: 'Contraseña-segura-123', accept: true });
+  assert.equal(sin.json.plus_trial, null);
+  // Con el ajuste apagado solo la activa quien llega desde «Creá tu cuenta y probá Plus».
+  await setSetting(env.db, 'growth.plus_trial_on_signup', false, null);
+  const off = await client(env.base).post('/api/auth/register', { username: 'nueva_ajuste_off', password: 'Contraseña-segura-123', accept: true, plus_trial: true });
+  assert.equal(off.json.plus_trial, null);
+  const via = await client(env.base).post('/api/auth/register', { username: 'nueva_via_plus', password: 'Contraseña-segura-123', accept: true, plus_trial: true, via: 'plus_trial' });
+  assert.equal(via.json.plus_trial.days, 7);
+  await setSetting(env.db, 'growth.plus_trial_on_signup', true, null);
+  const n = await env.db.get("SELECT SUM(n) AS n FROM ui_events_daily WHERE kind = 'plus_trial_signup'");
+  assert.equal(Number(n.n), 2);
+  for (const k of ['plus_gift_shown', 'plus_gift_click', 'plus_anon_click', 'plus_trial_nudge_shown']) {
+    assert.equal((await client(env.base).post('/api/ui-event', { kind: k })).status, 204, k);
+  }
+});
