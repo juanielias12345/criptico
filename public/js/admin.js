@@ -974,7 +974,12 @@
       el('div', { class: 'adm-head' }, el('h1', { text: 'Banco de crípticos' }),
         el('p', { class: 'muted small', text: 'Meta independiente por idioma y dificultad. Solo cuentan los publicados: validados, sin dudas y con derechos habilitados. Generador ' + (m.generator || '—') + '.' }),
         el('div', { class: 'toolbar' }, can('export.data') ? el('a', { class: 'btn', href: '/api/admin/export/bank.csv?' + params, text: 'Exportar matriz CSV' }) : '',
-          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '')),
+          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '',
+          can('catalog.write') ? el('button', { class: 'btn', type: 'button', text: 'Aprobar generadas (hasta 500)', onclick: async () => {
+            if (!confirm('Marcar como "ok" hasta 500 claves generadas publicadas sin auditar. ¿Continuar?')) return;
+            const r = await api('/api/admin/clues/bulk-audit', { method: 'POST', body: {} });
+            alert('Aprobadas: ' + r.updated + ' claves. Ahora tienen página indexada en Google.');
+          } }) : '')),
       el('form', { class: 'toolbar', onsubmit: (e) => { e.preventDefault(); go(); } }, Object.values(fl), el('button', { class: 'btn', type: 'submit', text: 'Filtrar' }),
         filtered ? el('a', { class: 'btn', href: '#bank', text: 'Quitar filtros' }) : ''),
       el('div', { class: 'cards' },
