@@ -16,6 +16,8 @@ const CLIENT_KINDS = new Set([
   'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss',
   'plus_taste_start', 'plus_taste_done', 'plus_taste_click',
   'plus_page_view', 'plus_checkout_monthly', 'plus_checkout_yearly',
+  // Plus a la vista: franja del inicio y recuadro de /jugar
+  'plus_band_click', 'plus_rail_click',
   // Prueba gratis de 7 días: aviso de que termina o terminó (barra superior)
   'plus_trial_banner_shown', 'plus_trial_banner_click',
   // Regalo para cuentas que nunca probaron Plus, invitación sin cuenta al terminar el diario

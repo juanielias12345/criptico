@@ -50,7 +50,7 @@ const ICON = {
 // boot: datos para el script del navegador (no ejecutable, compatible con la CSP).
 // seoTitle: título completo para buscadores (reemplaza «título · sitio»).
 // ads: { nonce } cuando la página lleva anuncios de Google AdSense (ver services/ads.js).
-function layout({ lang, config, title, seoTitle, description, page, path, alternates, body, boot = {}, jsonLd, noindex, scripts = [], ogImage, ads }) {
+function layout({ lang, config, title, seoTitle, description, page, path, alternates, body, boot = {}, jsonLd, noindex, scripts = [], ogImage, ads, founderOpen = false }) {
   const site = config.siteName;
   const fullTitle = seoTitle || (title ? `${title} · ${site}` : `${site} · ${t(lang, 'tagline')}`);
   const og = ogImage || config.siteUrl + '/og-image.png';
@@ -107,7 +107,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(
       </ul>
     </nav>
     <div class="header-tools">
-      <a class="plus-pill" href="${href(lang, 'plus')}"${page === 'plus' ? ' aria-current="page"' : ''}>Plus</a>
+      <a class="plus-pill${founderOpen ? ' founder' : ''}" href="${href(lang, 'plus')}${founderOpen ? '#plus-plans' : ''}"${page === 'plus' ? ' aria-current="page"' : ''}>Plus${founderOpen ? '<span class="pill-extra"> · Fundador</span>' : ''}</a>
       <button type="button" class="prefs-btn" id="prefs-button" aria-haspopup="dialog" title="${esc(t(lang, 'nav_prefs'))}">${ICON.globe}<span id="prefs-label">${esc(t(lang, 'nav_prefs'))}</span></button>
       <button type="button" class="icon-btn" id="theme-button" aria-label="${esc(t(lang, 'theme'))}">${ICON.theme}</button>
       <a class="icon-btn profile-link" href="${href(lang, 'profile')}" aria-label="${esc(t(lang, 'nav_profile'))}"${page === 'profile' ? ' aria-current="page"' : ''}>${ICON.user}</a>

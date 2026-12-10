@@ -1030,3 +1030,15 @@ dialog::backdrop { background: var(--scrim); }
 .plus-gift-bar .btn.primary { margin-left: 0; }
 .plus-signup-gift { margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); background: var(--accent-soft); border-radius: var(--r-2, 8px); }
 .plus-signup-gift .plus-badge { margin-left: 0; margin-right: 4px; }
+
+/* Plus a la vista: franja en el inicio, recuadro en /jugar y «Fundador» en el botón del encabezado */
+.plus-band { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); flex-wrap: wrap; margin: var(--s-6) 0; padding: var(--s-5); border: 2px solid var(--accent); border-radius: 14px; background: var(--accent-soft); }
+.plus-band > div { flex: 1 1 420px; }
+.plus-band .eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plus-band .plus-badge { margin-left: 0; }
+.plus-band h2 { margin: var(--s-2) 0; }
+.plus-band p:last-child { margin: 0; }
+@media (max-width: 640px) { .plus-band .btn { width: 100%; justify-content: center; } }
+.rail-plus h2 .plus-badge { margin-left: 0; }
+.rail-plus p { margin-bottom: var(--s-3); }
+@media (max-width: 400px) { .plus-pill .pill-extra { display: none; } }
