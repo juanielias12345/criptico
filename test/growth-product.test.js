@@ -84,7 +84,11 @@ test('/api/meta expone los interruptores de crecimiento', async () => {
     plus_taste: true, plus_upsell: true, plus_upsell_after: 5, plus_trial_days: 7, plus_trial_on_signup: true, plus_gift_bar: true, free_daily_limit: 8 });
 });
 
-test('las primeras partidas de un jugador nuevo son fáciles; después, de cualquier dificultad', async () => {
+test('las primeras partidas de un jugador nuevo son fáciles; después, de cualquier dificultad', async (t) => {
+  // Puede jugar hasta 28 partidas: el límite diario gratis (free-limit.test.js) se apaga solo acá.
+  const { setSetting } = require('../src/services/settings');
+  await setSetting(env.db, 'growth.free_daily_limit', 0, null);
+  t.after(() => setSetting(env.db, 'growth.free_daily_limit', 8, null));
   const c = client(env.base);
   const diffs = [];
   for (let i = 0; i < 3; i++) {
