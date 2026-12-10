@@ -115,3 +115,22 @@ API: `GET /api/admin/analytics/plus?period=30d`.
 - **Cuándo se calcula:** al ver el perfil propio o al terminar una partida. Los días cubiertos se guardan en `streak_shields` y quedan aunque después deje Plus.
 - **Sin Plus:** si la racha (de 3 días o más) se cortó hace poco y Plus todavía puede cubrir el hueco, el perfil muestra «Recuperar mi racha con Plus». Al activar la prueba o pagar, la racha vuelve.
 - **Contadores:** `plus_streak_lost_shown`, `plus_streak_lost_click` y `plus_streak_shield_used`.
+
+## Límite diario del juego gratis («Con Plus jugás ilimitado»)
+
+Desde diciembre de 2026, quien no tiene Plus juega **8 crípticos distintos por día** en el juego libre
+(Jugar, todos sus modos, y los crípticos abiertos desde Explorar o desde su página). Se configura en
+**Panel → Ajustes → `growth.free_daily_limit`** (número; `0` = sin límite).
+
+- **Cuentan**: los crípticos distintos empezados hoy (día UTC, se reinicia a las 00:00 UTC) por ese navegador o,
+  con cuenta, por cualquiera de sus navegadores. Reiniciar el mismo críptico no suma, y un críptico ya empezado hoy
+  se puede volver a abrir.
+- **No cuentan**: el críptico del día, los crípticos Plus del día, los duelos y los torneos. Siguen abiertos al llegar al límite.
+- **Plus** (también durante la prueba gratis) no tiene límite ni contador.
+- Con 3 o menos restantes, la partida muestra «Te quedan N gratis hoy» (enlaza a Plus).
+- **Al llegar**, en lugar del críptico aparece «Jugaste tus 8 crípticos gratis de hoy. Con Plus jugás ilimitado.» y:
+  - sin cuenta: «Probalo gratis 7 días →» lleva a crear la cuenta con la prueba incluida y vuelve a la misma página;
+  - cuenta que no usó la prueba: el mismo botón la activa ahí mismo y sigue jugando;
+  - cuenta que ya la usó: «Desde USD 1,50/mes →» lleva a los planes.
+- Medición: contadores `plus_limit_shown` y `plus_limit_click` en el embudo de Plus del panel.
+- Sin cuenta, el límite va por navegador: borrar las cookies lo reinicia. Es una invitación, no una barrera de seguridad.

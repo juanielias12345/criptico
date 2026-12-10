@@ -416,7 +416,7 @@
         if (kind === 'clue') body.slug = BOOT.slug;
         const data = await api(kind === 'daily' ? '/api/daily/start' : kind === 'plus' ? '/api/plus/daily/start' : '/api/game/start', { method: 'POST', body });
         Object.assign(st, { game: data.game_id, clue: data.clue, notice: data.notice, recycled: data.recycled, hints: [], solved: false, finished: false,
-          solution: null, next: null, autoPrefs: st.autoPrefs && !st.game, plus: data.plus || null, maxHints: data.max_hints, timed: data.timed_seconds, dailyDone: data.finished, attempts: 0, hintsUsed: 0, feedback: null, daily: null, tried: [] });
+          solution: null, next: null, autoPrefs: st.autoPrefs && !st.game, plus: data.plus || null, free: data.free || null, maxHints: data.max_hints, timed: data.timed_seconds, dailyDone: data.finished, attempts: 0, hintsUsed: 0, feedback: null, daily: null, tried: [] });
         if (data.plus && data.plus.taste && !data.finished) uiEvent('plus_taste_start');
         if (data.finished) { st.finished = true; st.solved = data.finished.result === 'solved'; st.solution = data.finished.solution; st.attempts = data.finished.attempts; st.hintsUsed = data.finished.hints_used; }
         if (st.clue && !data.finished) session.bump('seen');
@@ -696,10 +696,43 @@
       return null;
     }
 
+    // Límite diario del juego gratis (growth.free_daily_limit): invita a Plus, con la prueba gratis si la tiene.
+    function freeLimitWall(n) {
+      uiEvent('plus_limit_shown');
+      const err = el('span', { class: 'field-error', role: 'alert' });
+      const label = n.trial_days > 0 ? `Probalo gratis ${n.trial_days} días →` : `Desde ${n.price} →`;
+      let cta;
+      if (n.trial_days > 0 && n.logged_in) {
+        cta = el('button', { class: 'btn primary big', type: 'button', id: 'free-limit-cta', text: label, onclick: async () => {
+          uiEvent('plus_limit_click'); cta.setAttribute('aria-busy', 'true');
+          try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); if (me) me.plus_until = new Date(Date.now() + n.trial_days * 86400000).toISOString(); start(); }
+          catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); cta.removeAttribute('aria-busy'); }
+        } });
+      } else {
+        const to = n.trial_days > 0 ? route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(location.pathname) : route('plus') + '#plus-plans';
+        cta = el('a', { class: 'btn primary big', id: 'free-limit-cta', href: to, text: label, onclick: () => uiEvent('plus_limit_click') });
+      }
+      const at = new Date(n.resets_at).toLocaleTimeString(L, { hour: '2-digit', minute: '2-digit' });
+      return el('div', { class: 'empty free-limit', role: 'status' },
+        el('p', {}, el('span', { class: 'plus-badge', text: 'Plus' })),
+        el('p', { class: 'serif', text: `Jugaste tus ${n.limit} crípticos gratis de hoy.` }),
+        el('p', { class: 'free-limit-pitch' }, el('strong', { text: 'Con Plus jugás ilimitado.' })),
+        el('p', {}, cta), err,
+        n.trial_days > 0 ? el('p', { class: 'small muted', text: n.logged_in ? 'Sin tarjeta y sin nada que cancelar.' : 'Creá tu cuenta gratis: sin tarjeta y sin nada que cancelar.' }) : null,
+        el('p', { class: 'small', text: `Mañana tenés ${n.limit} nuevos (a las ${at} de tu hora, 00:00 UTC). Mientras tanto, el críptico del día y los desafíos siguen gratis.` }),
+        el('p', { class: 'mech-chips', style: 'justify-content:center' },
+          el('a', { class: 'chip', href: route('daily'), text: 'Críptico del día' }), ' ',
+          el('a', { class: 'chip', href: route('arena'), text: 'Desafíos' })));
+    }
+
     async function render(typed, { keepFocus } = {}) {
       await authReady;
       const m = await meta();
       const rail = el('aside', { class: 'rail', 'aria-label': t('tools_more') }, await modeBlock(), await languageBlock(), kind === 'play' ? sessionBlock() : null);
+      if (!st.clue && st.notice && st.notice.kind === 'free_limit') {
+        root.replaceChildren(el('div', { class: 'sheet' }, freeLimitWall(st.notice)), rail);
+        return;
+      }
       if (!st.clue) {
         const n = st.notice || { kind: 'empty' };
         const box = el('div', { class: 'empty', role: 'status' }, el('p', { class: 'serif', text: n.kind === 'language_unavailable' ? t('notice_language_unavailable') : t('notice_empty') }));
@@ -727,7 +760,9 @@
           st.solution || st.hints.some((h) => h.kind === 'mechanism') ? el('span', { text: t('mech_' + c.mechanism) }) : null),
         el('div', { class: 'meta-line' },
           st.timed && !st.finished ? el('span', {}, t('time_left') + ' ', el('span', { class: 'timer', text: '' })) : null,
-          (st.mode === 'streak' || st.streak > 1) && kind === 'play' ? el('span', { class: 'tag new', text: t('streak') + ' · ' + st.streak }) : null)));
+          (st.mode === 'streak' || st.streak > 1) && kind === 'play' ? el('span', { class: 'tag new', text: t('streak') + ' · ' + st.streak }) : null,
+          st.free && st.free.left <= 3 && !st.finished ? el('a', { class: 'tag', id: 'free-left', href: route('plus'), title: 'Con Plus jugás ilimitado',
+            text: st.free.left === 0 ? 'Último gratis de hoy' : `Te ${st.free.left === 1 ? 'queda 1 gratis' : 'quedan ' + st.free.left + ' gratis'} hoy` }) : null)));
       const nb = noticeBox(m); if (nb) sheet.append(nb);
       sheet.append(clueNode(kind === 'clue' ? 'h1' : 'p', c.clue, c.language, st.solution ? st.solution.definition : defHint && defHint.text));
       const tilesWrap = el('div', { id: 'tiles' }, enumTiles(c.enumeration, st.solution ? st.solution.answer : typed, { ok: st.solved, shown: st.solution && !st.solved }));
@@ -1016,7 +1051,7 @@
     };
     // Si llega desde la invitación al resolver, el registro va primero y se explica qué pasa con sus partidas.
     if (via) root.append(el('p', { class: 'lead', id: 'account-via', text: t('account_via_lead') }), el('div', { class: 'cols' }, mk('register'), mk('login')));
-    else if (plusTrialVia) root.append(el('p', { class: 'lead', id: 'account-via', text: trialDays ? `Creá tu cuenta gratis en un minuto y llevate ${trialDays} días de Plus: 10 crípticos difíciles nuevos por día, sin tarjeta.` : 'Creá tu cuenta gratis en un minuto.' }), el('div', { class: 'cols' }, mk('register'), mk('login')));
+    else if (plusTrialVia) root.append(el('p', { class: 'lead', id: 'account-via', text: trialDays ? (new URLSearchParams(location.search).get('limite') ? `Creá tu cuenta gratis en un minuto y jugá ilimitado ${trialDays} días con Plus, sin tarjeta.` : `Creá tu cuenta gratis en un minuto y llevate ${trialDays} días de Plus: 10 crípticos difíciles nuevos por día, sin tarjeta.`) : 'Creá tu cuenta gratis en un minuto.' }), el('div', { class: 'cols' }, mk('register'), mk('login')));
     else root.append(el('div', { class: 'cols' }, mk('login'), mk('register')));
   }
 

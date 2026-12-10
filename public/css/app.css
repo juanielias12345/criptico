@@ -1022,6 +1022,8 @@ dialog::backdrop { background: var(--scrim); }
 .plus-trial-cta .small { margin-top: var(--s-2); }
 .plus-perks h2 { margin-bottom: var(--s-3); }
 .plus-trial-bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.free-limit .free-limit-pitch { font-size: 1.25rem; margin: var(--s-2) 0 0; }
+.free-limit .btn { white-space: normal; max-width: 100%; }
 .plus-trial-bar a { flex: 1 1 auto; color: inherit; font-weight: 600; }
 .plus-trial-bar .btn { margin-left: auto; }
 .plus-gift-bar > span:nth-of-type(2) { flex: 1 1 14rem; font-weight: 600; }

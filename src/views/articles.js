@@ -28,7 +28,7 @@ const es = {
   by: 'Por el equipo editorial de Play Crípticos',
   more_t: 'Más artículos',
   play_t: 'Ponelo en práctica',
-  play_txt: 'Lo que leíste se aprende de verdad resolviendo. Jugá crípticos gratis y sin límite, con ayudas progresivas y la explicación de cada solución.',
+  play_txt: 'Lo que leíste se aprende de verdad resolviendo. Jugá crípticos gratis todos los días, con ayudas progresivas y la explicación de cada solución.',
   items: [
     // ─────────────────────────────────────────────────────────────
     {
@@ -68,7 +68,7 @@ const es = {
         ['p', 'Probá con este, que usa otro mecanismo. La definición está al final; el indicador te dice qué hacer con la primera palabra.'],
         ['try', { parts: P('Oído que ', ['vuelve', 'ind'], ' con ', ['rencor', 'def'], [' (4)', 'enum']), answer: 'ODIO', hint: 'Leé OÍDO al revés.',
           steps: ['«rencor» es la definición.', '«vuelve» indica que OÍDO se lee de derecha a izquierda.', 'OÍDO → ODIO (las tildes no cuentan en los crípticos).'] }],
-        ['p', 'Si lo resolviste, ya entendiste lo esencial. El resto es práctica: cuantas más pistas veas, más rápido vas a reconocer indicadores y definiciones. Te recomendamos seguir con las [lecciones de Cómo jugar](help) y después pasar a [jugar sin límite](play), empezando por el nivel principiante.'],
+        ['p', 'Si lo resolviste, ya entendiste lo esencial. El resto es práctica: cuantas más pistas veas, más rápido vas a reconocer indicadores y definiciones. Te recomendamos seguir con las [lecciones de Cómo jugar](help) y después pasar a [jugar en el modo infinito](play), empezando por el nivel principiante.'],
       ],
     },
     // ─────────────────────────────────────────────────────────────

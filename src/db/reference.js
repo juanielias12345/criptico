@@ -176,6 +176,9 @@ const DEFAULT_SETTINGS = {
   'growth.founder_price': 'USD 19',
   // Protección de racha (Plus): días sin jugar por mes (UTC) que se cubren solos para que la racha no se corte. 0 = apagada.
   'growth.plus_streak_shields': 2,
+  // Juego libre gratis: crípticos distintos por día (UTC) para quien no tiene Plus. Al llegar, se invita a Plus
+  // (prueba gratis o pago). No cuentan el críptico del día, los crípticos Plus, los duelos ni los torneos. 0 = sin límite.
+  'growth.free_daily_limit': 8,
   'growth.easy_start_games': 3,        // las primeras N partidas del modo libre de un jugador nuevo son fáciles (dificultad 1–2); 0 = apagado
   // Seguimiento de partidas (ver docs/PANEL.md)
   'analytics.abandon_minutes': 30,

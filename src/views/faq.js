@@ -13,7 +13,7 @@ module.exports = {
     lead: 'Respuestas directas a lo que más nos preguntan sobre los crípticos y sobre el sitio.',
     items: [
       ['¿Qué es Play Crípticos?',
-        'Play Crípticos es un sitio web para resolver crípticos en español: pistas de crucigrama críptico con una sola respuesta. Se juega en el navegador, gratis y sin límite, con ayudas progresivas, la explicación de cada solución y un críptico del día igual para todos.'],
+        'Play Crípticos es un sitio web para resolver crípticos en español: pistas de crucigrama críptico con una sola respuesta. Se juega en el navegador, gratis todos los días, con ayudas progresivas, la explicación de cada solución y un críptico del día igual para todos.'],
       ['¿Qué es un críptico?',
         'Un críptico es una pista de crucigrama que esconde la respuesta dos veces. Una parte es una definición normal, al principio o al final de la pista. El resto es un juego de letras (un anagrama, una palabra oculta, una inversión, una suma de partes…) que lleva a la misma palabra. El número entre paréntesis indica cuántas letras tiene.'],
       ['¿En qué se diferencia de un crucigrama común?',
@@ -21,7 +21,7 @@ module.exports = {
       ['¿Cómo se resuelve un críptico?',
         'Primero buscá la definición en un extremo de la pista. Después buscá una palabra indicadora («revuelto», «esconde», «al revés», «sin»…) que diga qué mecanismo se usa, y aplicalo a las letras del resto. La guía {help} enseña el método paso a paso y la guía de mecanismos {guide} explica cada tipo con ejemplos.'],
       ['¿Es gratis?',
-        'Sí. Jugar es gratuito, sin límite de crípticos y sin necesidad de registrarse. Existe un plan opcional, Play Crípticos Plus {plus}, que quita los anuncios y suma crípticos exclusivos, sin dar ventajas en los desafíos.'],
+        'Sí. Jugar es gratuito y sin necesidad de registrarse: cada día tenés crípticos gratis en el modo libre, más el críptico del día, los duelos y los torneos. Existe un plan opcional, Play Crípticos Plus {plus}, para jugar ilimitado, sin anuncios y con crípticos exclusivos, sin dar ventajas en los desafíos.'],
       ['¿Hace falta crear una cuenta?',
         'No para jugar. Una cuenta gratuita sirve para guardar el progreso entre dispositivos, ver estadísticas y logros, participar en duelos y torneos y proponer crípticos propios.'],
       ['¿Qué es el críptico del día?',

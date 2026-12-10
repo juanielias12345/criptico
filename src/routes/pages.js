@@ -200,7 +200,7 @@ module.exports = function pages() {
     const G = GUIDE.es;
     res.type('text/markdown; charset=utf-8').send(`# ${siteName}
 
-> ${siteName} (${siteUrl}) es un sitio web para resolver crípticos en español: pistas de crucigrama críptico con una sola respuesta. Se juega gratis en el navegador, sin límite y sin registro, con ayudas progresivas, la explicación de cada solución y un críptico del día.
+> ${siteName} (${siteUrl}) es un sitio web para resolver crípticos en español: pistas de crucigrama críptico con una sola respuesta. Se juega gratis en el navegador, sin registro, con ayudas progresivas, la explicación de cada solución y un críptico del día.
 
 ${FAQ.es.items.slice(0, 5).map(([q, ans]) => `- **${q}** ${faqText(ans, (r) => `(${u(r)})`)}`).join('\n')}
 
@@ -311,8 +311,8 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
   // Títulos y descripciones para buscadores: apuntan a «crípticos», «crucigrama críptico» y «críptico del día».
   const SEO = {
     es: {
-      home: ['Críptico en español: juego gratis, sin límite y críptico del día | Play Crípticos', 'Jugá al críptico en español: críptico del día y crípticos infinitos y gratis, con ayudas progresivas y explicación paso a paso de cada solución. Sin registro, para todo el mundo hispanohablante.'],
-      play: ['Juego de crípticos infinito: jugar online gratis | Play Crípticos', 'Juego de crípticos infinitos en español para jugar online, sin registro y sin límite. Elegí la dificultad, pedí pistas y mirá la explicación de cada solución.'],
+      home: ['Críptico en español: juego gratis y críptico del día | Play Crípticos', 'Jugá al críptico en español: críptico del día y crípticos infinitos y gratis, con ayudas progresivas y explicación paso a paso de cada solución. Sin registro, para todo el mundo hispanohablante.'],
+      play: ['Juego de crípticos infinito: jugar online gratis | Play Crípticos', 'Juego de crípticos infinitos en español para jugar online gratis y sin registro. Elegí la dificultad, pedí pistas y mirá la explicación de cada solución.'],
       daily: ['Críptico del día de hoy: crucigrama críptico diario gratis | Play Crípticos', 'El críptico del día: una pista de crucigrama críptico nueva cada día, gratis y la misma para todos. Resolvelo hoy, compartí tu resultado y jugá los crípticos diarios anteriores.'],
       archive: ['Archivo de crípticos en español | Play Crípticos', 'Todos los crípticos publicados, con filtros por dificultad, tema y mecanismo: anagramas, palabras ocultas, iniciales y más.'],
       help: ['Qué es un críptico y cómo resolverlo, con ejemplos | Play Crípticos', 'Guía paso a paso para aprender a resolver crípticos: la definición, el juego de letras y los mecanismos más comunes, con ejemplos para practicar.'],
@@ -369,7 +369,7 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
         jsonLd: { '@context': 'https://schema.org', '@graph': [
           { '@type': 'WebSite', '@id': req.app.locals.config.siteUrl + '/#website', name: req.app.locals.config.siteName, url: req.app.locals.config.siteUrl, inLanguage: UI_LANGS, publisher: { '@id': req.app.locals.config.siteUrl + '/#org' } },
           { '@type': 'Organization', '@id': req.app.locals.config.siteUrl + '/#org', name: req.app.locals.config.siteName, url: req.app.locals.config.siteUrl, logo: req.app.locals.config.siteUrl + '/icon-512.png', sameAs: SAME_AS,
-            description: 'Sitio web para resolver crípticos (pistas de crucigrama críptico) en español, gratis y sin límite.' },
+            description: 'Sitio web para resolver crípticos (pistas de crucigrama críptico) en español, gratis.' },
           { '@type': 'WebApplication', name: req.app.locals.config.siteName, url: req.app.locals.config.siteUrl + P('home'), applicationCategory: 'GameApplication', genre: ['Crucigrama críptico', 'Juego de palabras'],
             operatingSystem: 'Web', browserRequirements: 'Requiere un navegador moderno', inLanguage: 'es', isAccessibleForFree: true,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': req.app.locals.config.siteUrl + '/#org' } },
@@ -485,7 +485,7 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
           { '@type': 'FAQPage', mainEntity: [
             ['¿Qué es el críptico del día?', 'Es una pista de crucigrama críptico nueva cada día, la misma para todos los jugadores. Se juega gratis y sin registro en Play Crípticos, con ayudas progresivas y la explicación completa de la solución.'],
             ['¿A qué hora cambia el críptico del día?', 'El críptico del día se renueva todos los días a las 00:00 UTC.'],
-            ['¿Puedo jugar crípticos de días anteriores?', 'Sí. El calendario del críptico del día enlaza cada pista anterior, y en el modo infinito hay crípticos ilimitados por nivel de dificultad.'],
+            ['¿Puedo jugar crípticos de días anteriores?', 'Sí. El calendario del críptico del día enlaza cada pista anterior, y en el modo infinito elegís crípticos por nivel de dificultad.'],
           ].map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) },
           breadcrumbs(req.app.locals.config.siteUrl, [[t(lang, 'nav_daily'), P('daily')]]),
         ] } : undefined,
@@ -512,7 +512,7 @@ ${lang === 'es' ? `<section class="prose daily-about"><h2>Qué es el críptico d
 <p>Debajo del críptico del día encontrás el <strong>calendario mensual</strong>: un casillero por cada día con tu resultado. Los crípticos de días anteriores se pueden seguir resolviendo aunque no sumen a la racha del día.</p>
 <h3>Mecanismos más frecuentes</h3>
 <p>El críptico del día puede usar cualquier mecanismo: anagramas (las letras de una palabra se reordenan), palabras ocultas (la respuesta está escrita dentro de otras palabras), inversiones (se lee al revés), charadas (se arma sumando piezas) o letras cambiadas. Si un mecanismo te resulta nuevo, la <a href="${P('help')}">guía para resolver crípticos</a> tiene una lección con ejemplos para cada uno.</p>
-<p>¿Querés más después del críptico del día? En <a href="${P('play')}">el modo infinito</a> tenés crípticos ilimitados por nivel de dificultad, y si recién empezás, el artículo <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}`,
+<p>¿Querés más después del críptico del día? En <a href="${P('play')}">el modo infinito</a> elegís crípticos por nivel de dificultad, y si recién empezás, el artículo <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}`,
       });
     }));
 
@@ -937,7 +937,9 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       const trialDays = isPlus ? 0 : await PLUS.trialDays(req.app.locals.db);
       const inTrial = isPlus && !!req.user.plus_trial_at;
       const trialUsed = !isPlus && !!(req.user && req.user.plus_trial_at);
+      const freeLimit = Math.floor(Number(await getSetting(req.app.locals.db, 'growth.free_daily_limit')) || 0);
       const perks = [
+        ...(freeLimit > 0 ? [['Jugá ilimitado', `Sin Plus tenés ${freeLimit} crípticos gratis por día en el modo libre. Con Plus jugás todos los que quieras, todos los días.`]] : []),
         ['10 crípticos difíciles nuevos cada día', 'Una tanda exclusiva de 10 crípticos de dificultad 4 y 5 por día, para cuando el gratis ya te queda corto. Más de 3.600 por año.'],
         ['Tu nivel contra la comunidad', 'Mirá tus aciertos, tiempos y pistas al lado de los de todos los jugadores, por dificultad, y fijate dónde mejorar.'],
         ['Tu racha, protegida', 'Si un día no podés jugar, Plus lo cubre solo y tu racha sigue: hasta 2 días por mes, sin hacer nada.'],
@@ -955,11 +957,12 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       const perksShown = perks.filter((x) => x[1]);
       const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' });
       const founderCard = founder.available && (!isPlus || inTrial) ? `<article class="plan founder" data-plan="founder"><p class="tag-best">Oferta de lanzamiento · quedan ${founder.left} de ${founder.slots} lugares</p><h3>Fundador</h3><p class="price"><b>${esc(founder.price)}</b> una sola vez</p><p class="muted small">Plus para siempre, sin renovaciones. Solo hasta el ${esc(fmtDay(founder.until))} o hasta que se terminen los ${founder.slots} lugares.</p><div class="plan-cta"></div></article>` : '';
-      const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : 'Más desafío, cero anuncios.';
+      const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : freeLimit > 0 ? 'Jugá ilimitado, sin anuncios.' : 'Más desafío, cero anuncios.';
       const lead = isPlus
         ? (inTrial ? `Tenés Plus gratis hasta el ${new Date(req.user.plus_until).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. Jugá tus 10 crípticos difíciles de hoy y mirá cómo te va contra la comunidad. Si te gusta, seguí desde USD 1 por mes.`
           : '¡Gracias por apoyar Play Crípticos! Acá tenés tus 10 crípticos Plus de hoy y cómo te va contra la comunidad.')
         : trialUsed ? 'Los 10 crípticos difíciles de cada día te esperan. Seguí con Plus desde USD 1 por mes (plan anual): menos que un café.'
+        : freeLimit > 0 ? `Jugar sigue siendo gratis: ${freeLimit} crípticos por día. Plus es para quienes quieren más: crípticos ilimitados, 10 difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios.`
         : 'Jugar sigue siendo gratis. Plus es para quienes quieren más: 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios.';
       res.set('Cache-Control', 'no-store');
       render(req, res, {

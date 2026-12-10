@@ -1,6 +1,7 @@
 'use strict';
 
-// Motor de partidas. Las partidas son ilimitadas: no hay tope diario.
+// Motor de partidas. El juego libre tiene un tope diario para quien no tiene Plus
+// (growth.free_daily_limit, ver freeAllowance); el diario, duelos y torneos no cuentan.
 // El servidor nunca envía la respuesta antes de que el jugador acierte o la revele.
 
 const N = require('../lib/normalize');
@@ -97,7 +98,40 @@ async function contentNotice(db, sel, pool) {
   return null;
 }
 
-async function startGame(db, { playerId, choice, mode = 'infinite', category, difficulty, mechanism, country, clueSlug, origin }) {
+// ── Límite diario del juego gratis (growth.free_daily_limit, docs/PLUS.md) ──
+// Cuenta los crípticos distintos que el jugador (o todos los navegadores de su cuenta) empezó hoy (UTC)
+// fuera del diario, los crípticos Plus, los duelos y los torneos. Reiniciar el mismo críptico no suma.
+// Lee como mucho límite + 1 filas por el índice (player_id, started_at). null = sin límite (Plus o apagado).
+const FREE_EXEMPT_MODES = ['daily', 'plus_daily', ...ARENA_MODES];
+async function freeAllowance(db, { playerId, user }) {
+  const limit = Math.floor(Number(await getSetting(db, 'growth.free_daily_limit')) || 0);
+  if (limit <= 0) return null;
+  const PLUS = require('./plus');
+  if (PLUS.isPlus(user)) return null;
+  const from = today() + 'T00:00:00.000Z';
+  const who = user ? 'player_id IN (SELECT ? UNION SELECT id FROM players WHERE user_id = ?)' : 'player_id = ?';
+  const rows = await db.all(`SELECT DISTINCT clue_id FROM games WHERE ${who} AND started_at >= ?
+    AND mode NOT IN (${FREE_EXEMPT_MODES.map(() => '?').join(',')}) LIMIT ?`,
+  [...(user ? [playerId, user.id] : [playerId]), from, ...FREE_EXEMPT_MODES, limit + 1]);
+  return { limit, used: rows.length, clues: new Set(rows.map((r) => r.clue_id)) };
+}
+
+// Aviso que reemplaza al críptico cuando se llegó al límite: qué ofrecerle según la cuenta.
+async function freeLimitNotice(db, user, allowance) {
+  const PLUS = require('./plus');
+  const days = await PLUS.trialDays(db);
+  let trial = false;
+  if (days > 0) trial = user ? !user.plus_trial_at && !(await db.get('SELECT 1 FROM subscriptions WHERE user_id = ? LIMIT 1', [user.id])) : true;
+  return { kind: 'free_limit', limit: allowance.limit, played: allowance.used, logged_in: !!user,
+    trial_days: trial ? days : 0, price: PLUS.PLANS.monthly.price + '/' + PLUS.PLANS.monthly.per, resets_at: tomorrowUtc() };
+}
+async function freeLimitOf(db, user) {
+  if (require('./plus').isPlus(user)) return 0;
+  return Math.floor(Number(await getSetting(db, 'growth.free_daily_limit')) || 0);
+}
+const tomorrowUtc = () => new Date(Date.parse(today() + 'T00:00:00.000Z') + 86400000).toISOString();
+
+async function startGame(db, { playerId, choice, mode = 'infinite', category, difficulty, mechanism, country, clueSlug, origin, user = null }) {
   if (!MODES[mode]) throw new HttpError(400, 'invalid_mode');
   const enabled = await getSetting(db, 'modes.enabled');
   if (!enabled.includes(mode)) throw new HttpError(403, 'mode_disabled', 'Este modo de juego no está disponible.');
@@ -107,6 +141,14 @@ async function startGame(db, { playerId, choice, mode = 'infinite', category, di
     return { clue: null, notice: { kind: 'language_unavailable', language: sel.lang } };
   }
   const player = await ensurePlayer(db, playerId, { country, variant: choice, origin });
+  const allowance = player.isNew && !user ? null : await freeAllowance(db, { playerId: player.id, user });
+  if (allowance && allowance.used >= allowance.limit) {
+    // Un críptico que ya empezó hoy (por ejemplo, al recargar su página) se puede seguir jugando.
+    const same = clueSlug ? await db.get("SELECT id FROM clues WHERE slug = ? AND status = 'published'", [clueSlug]) : null;
+    if (!same || !allowance.clues.has(same.id)) {
+      return { player_id: player.id, clue: null, notice: await freeLimitNotice(db, user, allowance), limit_reached: true };
+    }
+  }
 
   let clue = null; let recycled = false;
   // Quien recién llega empieza con crípticos fáciles: resolver el primero es lo que más se asocia
@@ -140,8 +182,15 @@ async function startGame(db, { playerId, choice, mode = 'infinite', category, di
   if (!clue) return { player_id: player.id, clue: null, notice: notice || { kind: 'empty', alternatives: [] } };
 
   const gameId = await insertGame(db, { playerId: player.id, clueId: clue.id, mode, variant: choice, country });
+  // Cuántos gratis le quedan hoy (para avisar antes de llegar). Sin límite: null.
+  let free = null;
+  const limit = allowance ? allowance.limit : player.isNew && !user ? await freeLimitOf(db, user) : 0;
+  if (limit > 0) {
+    const used = allowance ? allowance.used + (allowance.clues.has(clue.id) ? 0 : 1) : 1;
+    free = { limit, left: Math.max(0, limit - used) };
+  }
   return {
-    player_id: player.id, game_id: gameId, clue: publicClue(clue), notice, recycled,
+    player_id: player.id, game_id: gameId, clue: publicClue(clue), notice, recycled, free,
     max_hints: await getSetting(db, 'game.max_hints'),
     timed_seconds: mode === 'timed' ? await getSetting(db, 'game.timed_seconds') : null,
   };
@@ -468,4 +517,4 @@ async function pingGame(db, { gameId, playerId }) {
   return track.ping(db, g);
 }
 
-module.exports = { insertGame, ARENA_MODES, startPlusDaily, ensurePlusDaily, pingGame, startGame, guess, hint, reveal, skip, restart, startDaily, ensureDaily, dailySummary, playerStats, ensurePlayer, resolveVariant, buildHints, MODES, today };
+module.exports = { freeAllowance, FREE_EXEMPT_MODES, insertGame, ARENA_MODES, startPlusDaily, ensurePlusDaily, pingGame, startGame, guess, hint, reveal, skip, restart, startDaily, ensureDaily, dailySummary, playerStats, ensurePlayer, resolveVariant, buildHints, MODES, today };

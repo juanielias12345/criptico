@@ -59,7 +59,7 @@ module.exports = function api() {
         signup_prompt_after: await getSetting(db, 'growth.signup_prompt_after'), next_step: await getSetting(db, 'growth.next_step'),
         plus_taste: await getSetting(db, 'growth.plus_taste'), plus_upsell: await getSetting(db, 'growth.plus_upsell'), plus_upsell_after: await getSetting(db, 'growth.plus_upsell_after'),
         plus_trial_days: await getSetting(db, 'growth.plus_trial_days'), plus_trial_on_signup: await getSetting(db, 'growth.plus_trial_on_signup'),
-        plus_gift_bar: await getSetting(db, 'growth.plus_gift_bar') } });
+        plus_gift_bar: await getSetting(db, 'growth.plus_gift_bar'), free_daily_limit: await getSetting(db, 'growth.free_daily_limit') } });
   }));
 
   // Origen de la visita para un jugador o cuenta nueva. Solo si la política de privacidad
@@ -95,7 +95,7 @@ module.exports = function api() {
   }
 
   r.post('/game/start', a(async (req, res) => {
-    const out = await game.startGame(req.app.locals.db, { playerId: req.playerId, ...readStart(req), origin: await originFor(req, (req.body || {}).origin) });
+    const out = await game.startGame(req.app.locals.db, { playerId: req.playerId, ...readStart(req), user: req.user || null, origin: await originFor(req, (req.body || {}).origin) });
     await linkPlayer(req, res, out.player_id);
     delete out.player_id;
     res.json(out);
