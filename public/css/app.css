@@ -1028,3 +1028,9 @@ dialog::backdrop { background: var(--scrim); }
 .plus-gift-bar .btn.primary { margin-left: 0; }
 .plus-signup-gift { margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); background: var(--accent-soft); border-radius: var(--r-2, 8px); }
 .plus-signup-gift .plus-badge { margin-left: 0; margin-right: 4px; }
+
+/* Límite diario del juego libre gratis (growth.free_daily_limit) */
+.free-limit { text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
+.free-limit h2 { margin: 0; }
+.free-limit p { max-width: 36rem; margin: 0 auto; }
+.free-limit .form-actions { justify-content: center; flex-wrap: wrap; }

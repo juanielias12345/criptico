@@ -22,6 +22,8 @@ const CLIENT_KINDS = new Set([
   // y recordatorio durante la prueba de que hay 10 crípticos Plus esperando.
   'plus_gift_shown', 'plus_gift_click', 'plus_gift_dismiss',
   'plus_anon_shown', 'plus_anon_click',
+  // Límite diario del juego libre gratis (growth.free_daily_limit): pantalla de límite y sus botones.
+  'free_limit_shown', 'free_limit_trial', 'free_limit_signup', 'free_limit_plus', 'free_limit_daily',
   'plus_trial_nudge_shown', 'plus_trial_nudge_click',
   // Plus fundador (pago único) y aviso de racha perdida (protección de racha de Plus)
   'plus_checkout_founder', 'plus_streak_lost_shown', 'plus_streak_lost_click',

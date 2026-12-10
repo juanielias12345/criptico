@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const { makeEnv, client } = require('./helpers');
 
 let env;
-test.before(async () => { env = await makeEnv(); });
+// Estas pruebas son del motor de juego: el límite diario gratis (growth.free_daily_limit) se prueba en free-limit.test.js.
+test.before(async () => { env = await makeEnv(); await require('../src/services/settings').setSetting(env.db, 'growth.free_daily_limit', 0, null); });
 test.after(async () => { await env.close(); });
 
 // Junta el texto de todos los sitemaps que lista el índice.
@@ -89,7 +90,7 @@ test('pistas progresivas, revelar y reiniciar', async () => {
   assert.equal(restart.json.clue.id, s.json.clue.id);
 });
 
-test('modo infinito sin límite diario (#7) y sin repeticiones innecesarias (#8)', async () => {
+test('modo infinito sin límite diario con el límite apagado (#7) y sin repeticiones innecesarias (#8)', async () => {
   const c = client(env.base);
   const pool = (await env.db.get("SELECT COUNT(*) AS n FROM clues WHERE status = 'published' AND language_code = 'en'")).n;
   const seen = [];
@@ -218,7 +219,7 @@ test('páginas públicas: SEO básico, hreflang y caracteres especiales (#23)', 
   assert.match(home.text, /hreflang="es"/);
   assert.doesNotMatch(home.text, /hreflang="en"/);
   assert.match(home.text, /rel="canonical"/);
-  assert.match(home.text, /<title>Críptico en español: juego gratis, sin límite y críptico del día \| Play Crípticos<\/title>/);
+  assert.match(home.text, /<title>Críptico en español: juego gratis y críptico del día \| Play Crípticos<\/title>/);
   assert.match(home.text, /og:image" content="http:\/\/localhost\/og-image.png"/);
   assert.match(home.text, /"@type":"Organization"/);
   assert.match((await c.get('/es/ayuda')).text, /<title>Qué es un críptico y cómo resolverlo/);

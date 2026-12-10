@@ -48,6 +48,19 @@ Para probar sin cobrar: crear un descuento del 100% en Polar, o usar https://san
 
 ## Conseguir suscriptores (sin ventajas en torneos ni duelos)
 
+- **Límite diario del juego libre gratis** (`growth.free_daily_limit` = 8; 0 lo apaga; se cambia en /admin →
+  Ajustes): sin Plus se juegan hasta N crípticos distintos por día UTC en el modo infinito y sus variantes
+  (rápida, práctica, racha, por dificultad, temas, contrarreloj, archivo). Con cuenta cuentan los de todos sus
+  navegadores; sin cuenta, los del navegador. **No cuentan ni se frenan**: el críptico del día, los Crípticos Plus
+  del día, duelos, torneo y un críptico abierto desde su enlace (`/es/c/…`). «Reiniciar» repite el mismo y no suma.
+  Plus (incluida la prueba gratis) y las cuentas del equipo no tienen límite. Al llegar, `POST /api/game/start`
+  responde 402 `free_limit` (con `limit`, `used`, `resets_at`, `account`, `trial_days`) y el juego muestra
+  «Jugaste tus 8 crípticos gratis de hoy»: con cuenta que puede probar, «Activar 7 días de Plus gratis» (activa la
+  prueba y sigue jugando); sin cuenta, «Crear cuenta y jugar 7 días gratis» (`via=plus_trial`); si ya la usó,
+  «Hacerme Plus». Siempre ofrece el críptico del día. Con 2 o menos restantes aparece «Te quedan N gratis hoy».
+  Contadores `free_limit_shown`, `free_limit_trial`, `free_limit_signup`, `free_limit_plus`, `free_limit_daily`.
+  Código: `src/services/freelimit.js`. Una lectura por partida, acotada al índice `games(player_id, started_at)`.
+
 - **Prueba gratis sin tarjeta** (`growth.plus_trial_days` = 7; 0 la apaga): con un toque la cuenta queda Plus
   N días (`users.plus_trial_at`, `plus_until`). Una vez por cuenta y nunca a quien ya tuvo una suscripción.
   Al terminar vuelve sola al plan gratis: no hay nada que cancelar ni se cobra. Se ofrece arriba de

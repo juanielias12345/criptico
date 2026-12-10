@@ -416,7 +416,7 @@
         if (kind === 'clue') body.slug = BOOT.slug;
         const data = await api(kind === 'daily' ? '/api/daily/start' : kind === 'plus' ? '/api/plus/daily/start' : '/api/game/start', { method: 'POST', body });
         Object.assign(st, { game: data.game_id, clue: data.clue, notice: data.notice, recycled: data.recycled, hints: [], solved: false, finished: false,
-          solution: null, next: null, autoPrefs: st.autoPrefs && !st.game, plus: data.plus || null, maxHints: data.max_hints, timed: data.timed_seconds, dailyDone: data.finished, attempts: 0, hintsUsed: 0, feedback: null, daily: null, tried: [] });
+          solution: null, next: null, autoPrefs: st.autoPrefs && !st.game, plus: data.plus || null, free: data.free || null, maxHints: data.max_hints, timed: data.timed_seconds, dailyDone: data.finished, attempts: 0, hintsUsed: 0, feedback: null, daily: null, tried: [] });
         if (data.plus && data.plus.taste && !data.finished) uiEvent('plus_taste_start');
         if (data.finished) { st.finished = true; st.solved = data.finished.result === 'solved'; st.solution = data.finished.solution; st.attempts = data.finished.attempts; st.hintsUsed = data.finished.hints_used; }
         if (st.clue && !data.finished) session.bump('seen');
@@ -425,10 +425,43 @@
         if (st.timed && !st.finished) startTimer(st.timed);
       } catch (e) {
         root.textContent = '';
+        if (e.data && e.data.error === 'free_limit') { root.append(freeLimitCard(e.data.details || {})); return; }
         root.append(el('div', { class: 'sheet' }, el('div', { class: 'empty' },
           el('p', { class: 'serif', text: (e.data && e.data.message) || t('error_generic') }),
           el('button', { class: 'btn', type: 'button', onclick: start, text: t('restart') }))));
       } finally { root.removeAttribute('aria-busy'); }
+    }
+
+    // Límite diario del juego libre gratis (growth.free_daily_limit): al llegar, invitación a Plus.
+    // Con la prueba gratis disponible, un toque la activa y se sigue jugando enseguida.
+    function freeLimitCard(d) {
+      uiEvent('free_limit_shown');
+      const limit = d.limit || 8; const days = d.trial_days || 0;
+      const err = el('p', { class: 'small error', role: 'alert', hidden: true });
+      let cta;
+      if (!d.account) {
+        cta = el('a', { class: 'btn ink', id: 'free-limit-cta', href: route('account') + '?via=plus_trial&next=' + encodeURIComponent(route('play')),
+          text: days ? `Crear cuenta y jugar ${days} días gratis` : 'Crear cuenta', onclick: () => uiEvent('free_limit_signup') });
+      } else if (days) {
+        cta = el('button', { class: 'btn ink', type: 'button', id: 'free-limit-cta', text: `Activar ${days} días de Plus gratis`, onclick: async (ev) => {
+          uiEvent('free_limit_trial'); ev.currentTarget.setAttribute('aria-busy', 'true');
+          try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); location.reload(); }
+          catch (x) { err.hidden = false; err.textContent = (x.data && x.data.message) || t('error_generic'); ev.currentTarget.removeAttribute('aria-busy'); }
+        } });
+      } else {
+        cta = el('a', { class: 'btn ink', id: 'free-limit-cta', href: route('plus') + '#plus-plans', text: 'Hacerme Plus', onclick: () => uiEvent('free_limit_plus') });
+      }
+      const body = days
+        ? `Con Plus seguís jugando sin límite, más 10 crípticos difíciles nuevos por día y cero anuncios. Probalo ${days} días gratis, sin tarjeta y sin nada que cancelar.`
+        : 'Con Plus seguís jugando sin límite, más 10 crípticos difíciles nuevos por día y cero anuncios.';
+      return el('div', { class: 'sheet' }, el('section', { class: 'empty free-limit', id: 'free-limit', 'aria-labelledby': 'free-limit-title' },
+        el('span', { class: 'plus-badge', text: 'Plus' }),
+        el('h2', { class: 'serif', id: 'free-limit-title', text: `Jugaste tus ${limit} crípticos gratis de hoy` }),
+        el('p', { text: body }),
+        el('div', { class: 'form-actions' }, cta,
+          el('a', { class: 'btn quiet', id: 'free-limit-daily', href: route('daily'), text: 'Jugar el críptico del día', onclick: () => uiEvent('free_limit_daily') })),
+        err,
+        el('p', { class: 'small muted', text: 'Mañana a las 00:00 UTC tenés ' + limit + ' gratis de nuevo. El críptico del día, los duelos y el torneo no cuentan.' })));
     }
 
     // Latido para estimar el tiempo activo: solo con la pestaña visible y si hubo
@@ -560,6 +593,12 @@
         return el('div', { class: 'notice info', id: 'prefs-auto' }, el('p', { text: t('prefs_auto', { choice: choiceLabel(p.choice, m) }) }),
           el('button', { class: 'link-btn', type: 'button', onclick: () => { st.autoPrefs = false; openPrefs(); }, text: t('change_prefs') }));
       }
+      // Quedan pocos gratis hoy (growth.free_daily_limit): aviso discreto antes del límite.
+      if (!n && st.free && st.free.left <= 2 && !st.finished && L === 'es') {
+        return el('div', { class: 'notice', id: 'free-left' }, el('p', { text: st.free.left === 0 ? 'Este es tu último críptico gratis de hoy. Con Plus jugás sin límite.'
+          : `Te ${st.free.left === 1 ? 'queda 1 críptico gratis' : 'quedan ' + st.free.left + ' crípticos gratis'} hoy. Con Plus jugás sin límite.` }),
+          el('a', { class: 'link-btn', href: route('plus'), text: 'Ver Plus', onclick: () => uiEvent('free_limit_plus') }));
+      }
       if (!n) return null;
       if (n.kind === 'few_regional') return el('div', { class: 'notice' }, el('p', { text: t('notice_few_regional', { n: n.regional }) }), el('button', { class: 'link-btn', type: 'button', onclick: () => openPrefs(), text: t('change_prefs') }));
       return null;
@@ -613,7 +652,7 @@
       const title = hard ? '¿Te gustan los difíciles?' : '¿Te quedaste con ganas?';
       // Con la prueba gratis disponible (una vez por cuenta), la invitación la activa con un toque.
       const trialDays = canTrialMe(g);
-      const body = trialDays ? `Probá Plus ${trialDays} días gratis, sin tarjeta: 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios. Después volvés solo al plan gratis.`
+      const body = trialDays ? `Probá Plus ${trialDays} días gratis, sin tarjeta: jugá sin límite diario, 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios. Después volvés solo al plan gratis.`
         : g.plus_taste ? 'Con Plus tenés 10 crípticos difíciles nuevos por día y jugás sin anuncios. Probá gratis el de hoy.' : 'Con Plus tenés 10 crípticos difíciles nuevos por día y jugás sin anuncios.';
       const cta = trialDays
         ? el('button', { class: 'btn ink small', type: 'button', id: 'plus-upsell-cta', text: `Activar ${trialDays} días gratis`, onclick: async (e) => {

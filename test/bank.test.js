@@ -17,6 +17,7 @@ const lexicon = require('../src/lib/bank/lexicon');
 let env; let owner; let analyst; let moderator;
 test.before(async () => {
   env = await makeEnv();
+  await require('../src/services/settings').setSetting(env.db, 'growth.free_daily_limit', 0, null);
   owner = await staff(env, 'owner');
   analyst = await staff(env, 'analyst');
   moderator = await staff(env, 'moderator');

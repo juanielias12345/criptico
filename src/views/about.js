@@ -26,7 +26,7 @@ const es = {
       ['h2', 'Español de todas partes'],
       ['p', 'El español se habla distinto en cada región, y eso afecta a los crípticos: lo que suena igual en un lugar puede no sonar igual en otro, y una palabra cotidiana para unos es rara para otros. Las pistas de uso general usan palabras y sonidos comunes a todo el idioma; las que dependen de una variante se marcan y se muestran a quien juega con esa variante. Lo explicamos en [este artículo](articles/cripticos-y-variantes-del-espanol).'],
       ['h2', 'Cómo se financia'],
-      ['p', 'Jugar es y va a seguir siendo gratis, sin límite y sin registro obligatorio. El sitio se sostiene con publicidad de Google AdSense en algunas páginas de contenido y con [Plus](plus), un plan opcional que quita los anuncios y suma crípticos exclusivos. Plus no da ninguna ventaja en duelos ni torneos. Cómo tratamos los datos y las cookies está explicado en la [política de privacidad](privacy).'],
+      ['p', 'Jugar es y va a seguir siendo gratis y sin registro obligatorio: el críptico del día, los desafíos y varios crípticos libres por día. El sitio se sostiene con publicidad de Google AdSense en algunas páginas de contenido y con [Plus](plus), un plan opcional que quita los anuncios y suma crípticos exclusivos. Plus no da ninguna ventaja en duelos ni torneos. Cómo tratamos los datos y las cookies está explicado en la [política de privacidad](privacy).'],
       ['h2', 'Hablemos'],
       ['p', 'Leemos todos los mensajes: sugerencias, errores en una pista, propuestas para docentes o simplemente un saludo. Encontrás cómo escribirnos en la página de [contacto](contact).'],
     ],
