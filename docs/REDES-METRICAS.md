@@ -188,10 +188,10 @@ Conclusiones:
 Son 166 publicaciones: Instagram 62, Facebook 44, TikTok 30 y YouTube 30. El archivo es `data/social/semanas-18-12.json` y los medios están en el commit 931899d.
 
 Los Relámpago r29–r42 prueban 4 ganchos (A/B):
-- **A, «escondida»:** «La respuesta está escondida acá».
-- **B, «trampa»:** «El 90 % cae en la trampa».
-- **C, «fácil»:** «Este es fácil… ¿o no?».
-- **D, «5 segundos»:** el gancho de control.
+- **A, «escondida»:** «Está escondido en la frase. ¿Lo ves?».
+- **B, «trampa»:** «La primera idea es la equivocada».
+- **C, «fácil»:** «Si lo sacás, comentá "fácil"».
+- **D, «5 segundos»:** «Tenés 5 segundos. Ni uno más».
 
 Además se programaron los videos Plus p11 (MARIPOSA) y p12 (SACAPUNTAS), y los crípticos diarios d60–d69. Después del 31/12 no hay nada programado. La medición de los ganchos se hace la primera semana de enero: se gana por mediana de vistas en TikTok y por tasa de salteo (skip rate) en Instagram.
 
