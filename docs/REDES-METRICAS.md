@@ -154,3 +154,70 @@ Visitas al sitio desde redes y el embudo de Plus (`utm_campaign=plus`) no se pue
 ### Próxima medición
 
 Después del 17/12: alcance del reel Relámpago en IG (normal vs. trial), pruebas gratis de Plus desde IG (/admin → «Plus: suscriptores y embudo») y si TikTok recupera con las series nuevas.
+
+## 8. Medición 1–9/12, calendario 18–31/12 y plan para crecer y vender Plus
+
+### 8.1 Métricas por red (1–9/12)
+
+Seguidores: Instagram 1.828 (26/11) → 2.252 (3/12) → 2.651 (8/12), unos 560 por semana y acelerando. TikTok 948 → 1.027 → 1.070, unos 60 por semana y frenando. YouTube 6 → 10 → 12. Facebook 8 → 15 → 23.
+
+| Red | Formato | Resultado típico | Mejor pieza |
+|---|---|---|---|
+| Instagram | Reel normal «¿Lo sacás en 5 segundos?» 12:30 | 2.200–2.500 de alcance, 3.800–4.300 vistas | 8/12: 4.285 vistas |
+| Instagram | Reel de prueba (trial) 18:00 | 110–210 de alcance | — (dejar de usar) |
+| Instagram | Reel diario de 16 s 21:00 | 900–1.900 de alcance | 6/12: 1.923 |
+| Instagram | Reel «Nivel Plus» | 1.000–2.000 de alcance | 5/12: 2.009 |
+| Instagram | Imagen del críptico 09:00 | 1.400–8.400 de alcance, hasta 36 seguidores nuevos por post | 7/12: 8.436 de alcance, 36 seguidores |
+| TikTok | Relámpago 8 s 10:00 | mediana ~780 vistas | 2/12: 890 |
+| TikTok | Video diario 16 s 18:00 | mediana ~260 vistas | 3/12: 521 |
+| TikTok | «Nivel Plus» 8 s | 1.071–1.385 vistas | 5/12: 1.385 |
+| YouTube | Short 8 s | ~1.000 vistas cada uno desde el 3/12 | 6/12: 1.053 |
+| YouTube | Diario 16 s | 200–750 vistas | 4/12: 752 |
+| Facebook | Reels | ~250 vistas, con picos de 5.000–7.000 | 4/12: 6.984 |
+
+Conclusiones:
+1. El formato de 8 s gana en todas las redes, unas 3 veces más que el de 16 s.
+2. Los desafíos «Nivel Plus» son lo que más rinde en TikTok y empatan con lo mejor en las otras redes. Además son la publicidad de Plus.
+3. En Instagram, la imagen de las 09:00 es lo que más seguidores trae. Hay que mantenerla.
+4. Los reels de prueba de Instagram casi no se ven. Ya están eliminados del calendario.
+5. YouTube volvió a funcionar y los Shorts de 8 s rinden ~1.000 vistas.
+6. TikTok es el único que se estanca, porque el gancho viejo se gastó. Por eso hay 4 ganchos nuevos del 18 al 31/12.
+
+### 8.2 Calendario 18–31/12 (programado)
+
+Son 166 publicaciones: Instagram 62, Facebook 44, TikTok 30 y YouTube 30. El archivo es `data/social/semanas-18-12.json` y los medios están en el commit 931899d.
+
+Los Relámpago r29–r42 prueban 4 ganchos (A/B):
+- **A, «escondida»:** «La respuesta está escondida acá».
+- **B, «trampa»:** «El 90 % cae en la trampa».
+- **C, «fácil»:** «Este es fácil… ¿o no?».
+- **D, «5 segundos»:** el gancho de control.
+
+Además se programaron los videos Plus p11 (MARIPOSA) y p12 (SACAPUNTAS), y los crípticos diarios d60–d69. Después del 31/12 no hay nada programado. La medición de los ganchos se hace la primera semana de enero: se gana por mediana de vistas en TikTok y por tasa de salteo (skip rate) en Instagram.
+
+### 8.3 Plan para crecer rápido (orgánico, sin pauta)
+
+1. **Solo 8 s.** Desde enero, el espacio de 16 s de TikTok y Facebook (18:00) pasa a ser un segundo Relámpago o un «Nivel Plus». El de 16 s queda solo para la solución del día en historias.
+2. **Dos «Nivel Plus» por semana en todas las redes.** Rinden como lo mejor y venden Plus.
+3. **El gancho ganador de 8.2 pasa a ser la base de enero.** Se sigue rotando un gancho nuevo por semana, porque en TikTok los ganchos se gastan en 2 o 3 semanas.
+4. **Imagen de las 09:00 en Instagram con un pedido de respuesta en comentarios.** Eso es lo que da alcance y seguidores, y además alimenta las respuestas automáticas.
+5. **Compartir los reels buenos a historias** el mismo día. Es una tarea manual de juan.
+6. **Desafío semanal entre seguidores** («¿quién lo saca primero?»), con el ganador nombrado en historias. Genera comentarios, que es lo que más empuja el alcance.
+
+### 8.4 Plan para que compren Plus
+
+Embudo del 2 al 9/12:
+- 3.851 navegadores nuevos y 18 cuentas nuevas.
+- 24 visitas a /plus y 1 prueba gratis iniciada.
+
+El cuello de botella es que casi nadie llega a probar Plus. Lo que ya está hecho (PR #31, 9/12):
+- La prueba de 7 días viene incluida al registrarse.
+- Hay una barra de regalo para cuentas que nunca la probaron.
+- Hay un aviso a los anónimos después del diario.
+
+Lo que sigue:
+1. **Medir el paso de prueba a pago entre el 16 y el 23/12** en el panel «Plus: suscriptores y embudo».
+2. **Oferta de fundador**, que juan tiene que aprobar: un pago único (por ejemplo USD 15 de por vida) por tiempo limitado en Polar. Da urgencia real y le sirve a quien no quiere suscribirse.
+3. **Protección de racha como beneficio de Plus.** La racha es lo que la gente más cuida, así que perderla es el momento de mayor intención de compra.
+4. **Cada video «Nivel Plus» cierra con «probalo gratis 7 días»** en lugar de «probá uno gratis», y lleva a /es/plus con utm_campaign=plus.
+5. **No hay proveedor de email,** así que el aviso de fin de prueba depende de la barra dentro del sitio. Sumar email (por ejemplo Resend) permitiría avisar el día 6 de la prueba.
