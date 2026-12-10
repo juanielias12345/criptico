@@ -164,8 +164,12 @@ const DEFAULT_SETTINGS = {
   'growth.plus_upsell': true,
   'growth.plus_upsell_after': 5,
   // Prueba gratis de Plus sin tarjeta: días que dura (una vez por cuenta, un toque). 0 = apagada.
-  'growth.plus_trial_days': 7,       // crípticos resueltos en la sesión antes de invitar (o uno difícil, 4★ o más)
-  'growth.easy_start_games': 3,        // las primeras N partidas del modo libre de un jugador nuevo son fáciles (dificultad 1–2); 0 = apagado            // al resolver: aviso del desafío diario pendiente o de cuándo llega el próximo
+  'growth.plus_trial_days': 7,
+  // Cuenta nueva = prueba de Plus incluida: al registrarse desde el sitio la prueba empieza sola (una vez por cuenta).
+  'growth.plus_trial_on_signup': true,
+  // Cuentas que nunca probaron Plus: barra «Tenés N días de Plus de regalo» (un toque los activa; «×» la calla 7 días).
+  'growth.plus_gift_bar': true,
+  'growth.easy_start_games': 3,        // las primeras N partidas del modo libre de un jugador nuevo son fáciles (dificultad 1–2); 0 = apagado
   // Seguimiento de partidas (ver docs/PANEL.md)
   'analytics.abandon_minutes': 30,
   'analytics.active_gap_seconds': 120,

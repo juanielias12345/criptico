@@ -681,7 +681,14 @@
       ['Empezaron la prueba gratis del día', f.plus_taste_start, rate(f.plus_taste_start, f.plus_page_view) + ' de las visitas'],
       ['… la terminaron', f.plus_taste_done, rate(f.plus_taste_done, f.plus_taste_start) + ' de las empezadas'],
       ['… tocaron «Quiero los 10»', f.plus_taste_click, rate(f.plus_taste_click, f.plus_taste_done) + ' de las terminadas'],
-      ['Activaron la prueba gratis de Plus (sin tarjeta)', f.plus_trial_started, rate(f.plus_trial_started, f.plus_page_view) + ' de las visitas'],
+      ['Sin cuenta: vieron «Creá tu cuenta y probá Plus» al terminar el diario', f.plus_anon_shown, ''],
+      ['… la tocaron', f.plus_anon_click, rate(f.plus_anon_click, f.plus_anon_shown) + ' de las vistas'],
+      ['Cuentas sin prueba: vieron la barra «días de Plus de regalo»', f.plus_gift_shown, ''],
+      ['… la activaron', f.plus_gift_click, rate(f.plus_gift_click, f.plus_gift_shown) + ' de las vistas'],
+      ['Activaron la prueba gratis de Plus (sin tarjeta, en total)', f.plus_trial_started, ''],
+      ['… de ellas, incluida al crear la cuenta', f.plus_trial_signup, rate(f.plus_trial_signup, f.plus_trial_started) + ' de las pruebas'],
+      ['En prueba: vieron el recordatorio de sus crípticos Plus', f.plus_trial_nudge_shown, ''],
+      ['… lo tocaron', f.plus_trial_nudge_click, rate(f.plus_trial_nudge_click, f.plus_trial_nudge_shown) + ' de las vistas'],
       ['… vieron el aviso de fin de prueba', f.plus_trial_banner_shown, ''],
       ['… lo tocaron', f.plus_trial_banner_click, rate(f.plus_trial_banner_click, f.plus_trial_banner_shown) + ' de los avisos'],
       ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],
@@ -974,7 +981,12 @@
       el('div', { class: 'adm-head' }, el('h1', { text: 'Banco de crípticos' }),
         el('p', { class: 'muted small', text: 'Meta independiente por idioma y dificultad. Solo cuentan los publicados: validados, sin dudas y con derechos habilitados. Generador ' + (m.generator || '—') + '.' }),
         el('div', { class: 'toolbar' }, can('export.data') ? el('a', { class: 'btn', href: '/api/admin/export/bank.csv?' + params, text: 'Exportar matriz CSV' }) : '',
-          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '')),
+          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '',
+          can('catalog.write') ? el('button', { class: 'btn', type: 'button', text: 'Aprobar generadas (hasta 500)', onclick: async () => {
+            if (!confirm('Marcar como "ok" hasta 500 claves generadas publicadas sin auditar. ¿Continuar?')) return;
+            const r = await api('/api/admin/clues/bulk-audit', { method: 'POST', body: {} });
+            alert('Aprobadas: ' + r.updated + ' claves. Ahora tienen página indexada en Google.');
+          } }) : '')),
       el('form', { class: 'toolbar', onsubmit: (e) => { e.preventDefault(); go(); } }, Object.values(fl), el('button', { class: 'btn', type: 'submit', text: 'Filtrar' }),
         filtered ? el('a', { class: 'btn', href: '#bank', text: 'Quitar filtros' }) : ''),
       el('div', { class: 'cards' },

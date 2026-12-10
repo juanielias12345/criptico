@@ -1019,3 +1019,7 @@ dialog::backdrop { background: var(--scrim); }
 .plus-trial-bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--accent); background: var(--accent-soft); }
 .plus-trial-bar a { flex: 1 1 auto; color: inherit; font-weight: 600; }
 .plus-trial-bar .btn { margin-left: auto; }
+.plus-gift-bar > span:nth-of-type(2) { flex: 1 1 14rem; font-weight: 600; }
+.plus-gift-bar .btn.primary { margin-left: 0; }
+.plus-signup-gift { margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); background: var(--accent-soft); border-radius: var(--r-2, 8px); }
+.plus-signup-gift .plus-badge { margin-left: 0; margin-right: 4px; }
