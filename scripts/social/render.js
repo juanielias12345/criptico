@@ -205,6 +205,6 @@ async function main() {
 }
 
 // La campaña de 21 días (scripts/social/campana/) reutiliza las plantillas de marca.
-module.exports = { page, tiles, top, foot, esc, MARK, C };
+module.exports = { page, tiles, top, foot, esc, MARK, C, T, videoFrames };
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

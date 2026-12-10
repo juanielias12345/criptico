@@ -1,0 +1,128 @@
+[
+ {
+  "id": "r15",
+  "date": "2026-12-04",
+  "answer": "PATO",
+  "clue_text": "Chapa todo y esconde un ave (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "«esconde» indica palabra oculta: en «chaPA TOdo» está PATO."
+ },
+ {
+  "id": "r16",
+  "date": "2026-12-05",
+  "answer": "MONJA",
+  "clue_text": "Jamón loco para una religiosa (5)",
+  "slug": "jamon-loco-para-una-religiosa-es",
+  "mechanism": "anagram",
+  "why": "«loco» indica anagrama: JAMÓN reordenado da MONJA."
+ },
+ {
+  "id": "r17",
+  "date": "2026-12-06",
+  "answer": "GOTA",
+  "clue_text": "Pago tarde y esconde algo de la lluvia (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «paGO TArde» se esconde GOTA."
+ },
+ {
+  "id": "r18",
+  "date": "2026-12-07",
+  "answer": "MESA",
+  "clue_text": "Tome sabor y esconda un mueble (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «toME SAbor» se esconde MESA."
+ },
+ {
+  "id": "r19",
+  "date": "2026-12-08",
+  "answer": "ARTE",
+  "clue_text": "Mar temido esconde la pintura, por ejemplo (4)",
+  "slug": "mar-temido-esconde-la-pintura-por-es",
+  "mechanism": "hidden",
+  "why": "En «mAR TEmido» se esconde ARTE."
+ },
+ {
+  "id": "r20",
+  "date": "2026-12-09",
+  "answer": "SAL",
+  "clue_text": "Casa limpia esconde un condimento (3)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «caSA Limpia» se esconde SAL."
+ },
+ {
+  "id": "r21",
+  "date": "2026-12-10",
+  "answer": "NIDO",
+  "clue_text": "Pueblo unido esconde la casa del pájaro (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «uNIDO» se esconde NIDO."
+ },
+ {
+  "id": "r22",
+  "date": "2026-12-11",
+  "answer": "LOBO",
+  "clue_text": "Pelo bonito esconde un animal salvaje (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «peLO BOnito» se esconde LOBO."
+ },
+ {
+  "id": "r23",
+  "date": "2026-12-12",
+  "answer": "GAFAS",
+  "clue_text": "Saga fascinante esconde anteojos españoles (5)",
+  "slug": "saga-fascinante-esconde-anteojos-espanoles-es",
+  "mechanism": "hidden",
+  "why": "En «saGA FAScinante» se esconden las GAFAS."
+ },
+ {
+  "id": "r24",
+  "date": "2026-12-13",
+  "answer": "MIEL",
+  "clue_text": "Mi elegancia esconde algo dulce (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «MI ELegancia» se esconde MIEL."
+ },
+ {
+  "id": "r25",
+  "date": "2026-12-14",
+  "answer": "TREN",
+  "clue_text": "Entre nubes esconde un transporte (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «enTRE Nubes» se esconde TREN."
+ },
+ {
+  "id": "r26",
+  "date": "2026-12-15",
+  "answer": "LAGO",
+  "clue_text": "La gota esconde agua rodeada de tierra (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «LA GOta» se esconde LAGO."
+ },
+ {
+  "id": "r27",
+  "date": "2026-12-16",
+  "answer": "FOCA",
+  "clue_text": "Rufo cantaba y escondía un animal marino (4)",
+  "slug": null,
+  "mechanism": "hidden",
+  "why": "En «ruFO CAntaba» se esconde FOCA."
+ },
+ {
+  "id": "r28",
+  "date": "2026-12-17",
+  "answer": "PRESO",
+  "clue_text": "Peso que guarda al rey: un recluso (5)",
+  "slug": "peso-que-guarda-al-rey-un-es",
+  "mechanism": "container",
+  "why": "«rey» es R; PESO la guarda adentro: P(R)ESO = PRESO."
+ }
+]

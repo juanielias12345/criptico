@@ -1,0 +1,156 @@
+{
+ "days": [
+  {
+   "n": 60,
+   "date": "2026-12-22",
+   "clue": {
+    "clue_text": "Nota y francés: lo que hay bajo el árbol (6)",
+    "answer": "REGALO",
+    "mechanism": "charade",
+    "definition": "lo que hay bajo el árbol",
+    "explanation": "[\"Definición: «lo que hay bajo el árbol».\", \"«Nota» → RE. «francés» → GALO.\", \"Se unen RE + GALO = REGALO.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 61,
+   "date": "2026-12-23",
+   "clue": {
+    "clue_text": "Hace Navidad esconde la comida de la noche (4)",
+    "answer": "CENA",
+    "mechanism": "hidden",
+    "definition": "la comida de la noche",
+    "explanation": "[\"Definición: «la comida de la noche».\", \"«esconde» indica palabra oculta: en «haCE NAvidad» está CENA.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 62,
+   "date": "2026-12-24",
+   "clue": {
+    "clue_text": "Casa lúdica esconde lo que se dice al brindar (5)",
+    "answer": "SALUD",
+    "mechanism": "hidden",
+    "definition": "lo que se dice al brindar",
+    "explanation": "[\"Definición: «lo que se dice al brindar».\", \"«esconde» indica palabra oculta: en «caSA LÚDica» está SALUD.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 63,
+   "date": "2026-12-25",
+   "clue": {
+    "clue_text": "Adorno de la puerta en diciembre o tocado del rey (6)",
+    "answer": "CORONA",
+    "mechanism": "double_definition",
+    "definition": null,
+    "explanation": "[\"Doble definición: «Adorno de la puerta en diciembre» y «tocado del rey» describen la misma palabra.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 64,
+   "date": "2026-12-26",
+   "clue": {
+    "clue_text": "Odio al revés: sentido para escuchar (4)",
+    "answer": "OÍDO",
+    "mechanism": "reversal",
+    "definition": "sentido para escuchar",
+    "explanation": "[\"Definición: «sentido para escuchar».\", \"«al revés» indica inversión: ODIO leído al revés es OÍDO.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy",
+   "weekend": [
+    {
+     "clue_text": "Poco cocido esconde una fruta con agua adentro (4)",
+     "answer": "COCO",
+     "mechanism": "hidden",
+     "definition": "una fruta con agua adentro",
+     "explanation": "[\"Definición: «una fruta con agua adentro».\", \"«esconde» indica palabra oculta: en «poCO COcido» está COCO.\"]"
+    },
+    {
+     "clue_text": "Loma rara: que no es bueno (4)",
+     "answer": "MALO",
+     "mechanism": "anagram",
+     "definition": "que no es bueno",
+     "explanation": "[\"Definición: «que no es bueno».\", \"«rara» indica anagrama: LOMA reordenado da MALO.\"]"
+    }
+   ]
+  },
+  {
+   "n": 65,
+   "date": "2026-12-27",
+   "clue": {
+    "clue_text": "Remo raro: un pez (4)",
+    "answer": "MERO",
+    "mechanism": "anagram",
+    "definition": "un pez",
+    "explanation": "[\"Definición: «un pez».\", \"«raro» indica anagrama: REMO reordenado da MERO.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?",
+   "weekend_solutions": [
+    {
+     "clue_text": "Poco cocido esconde una fruta con agua adentro (4)",
+     "answer": "COCO",
+     "mechanism": "hidden",
+     "definition": "una fruta con agua adentro",
+     "explanation": "[\"Definición: «una fruta con agua adentro».\", \"«esconde» indica palabra oculta: en «poCO COcido» está COCO.\"]"
+    },
+    {
+     "clue_text": "Loma rara: que no es bueno (4)",
+     "answer": "MALO",
+     "mechanism": "anagram",
+     "definition": "que no es bueno",
+     "explanation": "[\"Definición: «que no es bueno».\", \"«rara» indica anagrama: LOMA reordenado da MALO.\"]"
+    }
+   ]
+  },
+  {
+   "n": 66,
+   "date": "2026-12-28",
+   "clue": {
+    "clue_text": "Lo que rodea el cuadro o nombre de un evangelista (5)",
+    "answer": "MARCO",
+    "mechanism": "double_definition",
+    "definition": null,
+    "explanation": "[\"Doble definición: «Lo que rodea el cuadro» y «nombre de un evangelista» describen la misma palabra.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 67,
+   "date": "2026-12-29",
+   "clue": {
+    "clue_text": "Fila de espera o bebida con gas (4)",
+    "answer": "COLA",
+    "mechanism": "double_definition",
+    "definition": null,
+    "explanation": "[\"Doble definición: «Fila de espera» y «bebida con gas» describen la misma palabra.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 68,
+   "date": "2026-12-30",
+   "clue": {
+    "clue_text": "Destapa envases: herramienta de cocina (9)",
+    "answer": "ABRELATAS",
+    "mechanism": "charade",
+    "definition": "herramienta de cocina",
+    "explanation": "[\"Definición: «herramienta de cocina».\", \"«Destapa» → ABRE. «envases» → LATAS.\", \"Se unen ABRE + LATAS = ABRELATAS.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 69,
+   "date": "2026-12-31",
+   "clue": {
+    "clue_text": "Tamaño justo esconde lo que termina hoy (3)",
+    "answer": "AÑO",
+    "mechanism": "hidden",
+    "definition": "lo que termina hoy",
+    "explanation": "[\"Definición: «lo que termina hoy».\", \"«esconde» indica palabra oculta: en «tamAÑO justo» está AÑO.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  }
+ ]
+}

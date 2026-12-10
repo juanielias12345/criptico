@@ -932,6 +932,7 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       const perks = [
         ['10 crípticos difíciles nuevos cada día', 'Una tanda exclusiva de 10 crípticos de dificultad 4 y 5 por día, para cuando el gratis ya te queda corto. Más de 3.600 por año.'],
         ['Tu nivel contra la comunidad', 'Mirá tus aciertos, tiempos y pistas al lado de los de todos los jugadores, por dificultad, y fijate dónde mejorar.'],
+        ['Tu racha, protegida', 'Si un día no podés jugar, Plus lo cubre solo y tu racha sigue: hasta 2 días por mes, sin hacer nada.'],
         ['Cero anuncios', 'Jugá sin publicidad en todo el sitio, en cualquier dispositivo donde entres con tu cuenta.'],
         ['Hacés crecer los crípticos en español', 'Play Crípticos es un proyecto independiente, sin inversores. Cada suscripción paga crípticos nuevos y revisados a mano.'],
         ['Insignia y avatares Plus', 'La insignia Plus en tu perfil y en los rankings, y avatares exclusivos.'],
@@ -940,6 +941,12 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
         ? `<button class="btn primary big" type="button" id="plus-trial-start" data-days="${trialDays}">Probá Plus ${trialDays} días gratis</button>`
         : `<a class="btn primary big" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_trial">Creá tu cuenta y probá ${trialDays} días gratis</a>`)
         + `<p class="small muted">Sin tarjeta y sin nada que cancelar: a los ${trialDays} días volvés solo al plan gratis.</p><p class="field-error" role="alert" id="plus-trial-error"></p>` : '';
+      const founder = await PLUS.founderOffer(req.app.locals.db, req.app.locals.config, req.user);
+      const shields = Number(await getSetting(req.app.locals.db, 'growth.plus_streak_shields')) || 0;
+      if (shields !== 2) perks.forEach((x) => { if (x[0] === 'Tu racha, protegida') x[1] = shields ? x[1].replace('hasta 2 días', `hasta ${shields} ${shields === 1 ? 'día' : 'días'}`) : ''; });
+      const perksShown = perks.filter((x) => x[1]);
+      const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      const founderCard = founder.available && (!isPlus || inTrial) ? `<article class="plan founder" data-plan="founder"><p class="tag-best">Oferta de lanzamiento · quedan ${founder.left} de ${founder.slots} lugares</p><h3>Fundador</h3><p class="price"><b>${esc(founder.price)}</b> una sola vez</p><p class="muted small">Plus para siempre, sin renovaciones. Solo hasta el ${esc(fmtDay(founder.until))} o hasta que se terminen los ${founder.slots} lugares.</p><div class="plan-cta"></div></article>` : '';
       const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : 'Más desafío, cero anuncios.';
       const lead = isPlus
         ? (inTrial ? `Tenés Plus gratis hasta el ${new Date(req.user.plus_until).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. Jugá tus 10 crípticos difíciles de hoy y mirá cómo te va contra la comunidad. Si te gusta, seguí desde USD 1 por mes.`
@@ -961,8 +968,9 @@ ${isPlus ? `<section class="plus-daily"><h2>Crípticos Plus del día</h2><sectio
 ${taste ? `<section class="plus-daily plus-taste" id="probar"><h2>Probá gratis el Críptico Plus de hoy</h2>
 <p class="muted">Uno de los 10 difíciles de hoy (dificultad 4 o 5), gratis para cualquier cuenta. Con Plus jugás los 10, todos los días.</p>
 ${req.user ? `<section class="game" id="game">${skeleton}</section>` : `<p><a class="btn primary" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_taste">Creá tu cuenta gratis y probalo</a></p>`}</section>` : ''}
-<section class="plus-perks" aria-label="Qué incluye"><h2>Qué incluye Plus</h2><ul>${perks.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
-<section class="plus-plans" id="plus-plans" aria-label="Planes">
+<section class="plus-perks" aria-label="Qué incluye"><h2>Qué incluye Plus</h2><ul>${perksShown.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
+<section class="plus-plans${founderCard ? ' has-founder' : ''}" id="plus-plans" aria-label="Planes">
+  ${founderCard}
   <article class="plan best" data-plan="yearly"><p class="tag-best">El más elegido · ahorrás 33%</p><h3>Anual</h3><p class="price"><b>USD 1</b> / mes</p><p class="muted small">Un solo pago de ${esc(y.price)} por año: pagás 8 meses y tenés 12. Menos de 3 centavos por día.</p><div class="plan-cta"></div></article>
   <article class="plan" data-plan="monthly"><h3>Mensual</h3><p class="price"><b>${esc(m.price)}</b> / ${esc(m.per)}</p><p class="muted small">Cancelás cuando quieras.</p><div class="plan-cta"></div></article>
 </section>
@@ -972,6 +980,8 @@ ${isPlus ? '' : `<p class="plus-guarantee"><b>Garantía de 10 días:</b> si no t
 <details><summary>¿Cómo pago?</summary><p>Con tarjeta de crédito o débito a través de Polar, que procesa el pago e incluye los impuestos de tu país. Nosotros nunca vemos tus datos de pago.</p></details>
 <details><summary>¿Puedo cancelar?</summary><p>Sí, cuando quieras, desde el enlace «Administrar o cancelar» de esta página o del correo de Polar. Seguís con Plus hasta el final del período que ya pagaste.</p></details>
 <details><summary>¿Y si me arrepiento?</summary><p>Si nos escribís dentro de los 10 días del primer pago, te devolvemos ese pago completo.</p></details>
+<details><summary>¿Cómo funciona la protección de racha?</summary><p>Tu racha cuenta los días seguidos en que jugás. Con Plus, si un día no jugás, ese día se cubre solo y la racha sigue (no suma, pero no se corta)${shields ? `, hasta ${shields} ${shields === 1 ? 'día' : 'días'} por mes` : ''}. Los días protegidos quedan aunque después dejes Plus.</p></details>
+${founder.available ? `<details><summary>¿Qué es el plan Fundador?</summary><p>Un solo pago de ${esc(founder.price)} y tenés Plus para siempre: sin renovaciones ni cobros futuros. Es una oferta de lanzamiento para las primeras ${founder.slots} personas que apoyan el proyecto, hasta el ${esc(fmtDay(founder.until))}.</p></details>` : ''}
 <details><summary>¿Da ventajas en torneos o duelos?</summary><p>No. Los torneos y duelos son iguales para todos: Plus no da puntos, pistas ni tiempo extra.</p></details>
 </section>`,
       });

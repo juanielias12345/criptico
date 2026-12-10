@@ -984,6 +984,11 @@ dialog::backdrop { background: var(--scrim); }
 .plan .price b { font: 600 2.2rem/1 var(--font-display); }
 .plan .tag-best { position: absolute; top: -12px; right: var(--s-4); margin: 0; background: var(--accent); color: var(--paper); font: 700 var(--t-xs)/1 var(--font-ui); padding: 6px 10px; border-radius: var(--r-pill); }
 .plan .plan-cta { margin-top: var(--s-4); }
+.plan.founder { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.plan.founder .tag-best { background: var(--ink); left: var(--s-4); right: auto; }
+.pf-shield { margin: var(--s-4) 0; }
+.pf-shield.lost { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; }
+.pf-shield.lost p { margin: 0; flex: 1 1 260px; }
 .plan .plan-cta .btn { width: 100%; justify-content: center; }
 .plus-daily, .plus-compare { margin: var(--s-6) 0; }
 .plus-table td.up { color: var(--ok); font-weight: 600; }

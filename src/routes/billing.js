@@ -18,7 +18,7 @@ module.exports = function billingApi() {
   }));
   r.post('/billing/plus/checkout', a(async (req, res) => {
     if (req.user && !(await hit(req.app.locals.db, `checkout:${req.user.id}`, 20, 'day')).allowed) throw new HttpError(429, 'rate_limited', 'Probá de nuevo más tarde.');
-    res.json(await P.checkout(req.app.locals.db, req.app.locals.config, req.user, (req.body || {}).plan === 'yearly' ? 'yearly' : 'monthly'));
+    res.json(await P.checkout(req.app.locals.db, req.app.locals.config, req.user, ['yearly', 'founder'].includes((req.body || {}).plan) ? req.body.plan : 'monthly'));
   }));
   // Prueba gratis sin tarjeta: un toque, una vez por cuenta.
   r.post('/billing/plus/trial', a(async (req, res) => {

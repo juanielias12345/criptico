@@ -23,8 +23,10 @@ const CLIENT_KINDS = new Set([
   'plus_gift_shown', 'plus_gift_click', 'plus_gift_dismiss',
   'plus_anon_shown', 'plus_anon_click',
   'plus_trial_nudge_shown', 'plus_trial_nudge_click',
+  // Plus fundador (pago único) y aviso de racha perdida (protección de racha de Plus)
+  'plus_checkout_founder', 'plus_streak_lost_shown', 'plus_streak_lost_click',
 ]);
-const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_signup|plus_trial_subscribed)$/;
+const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_signup|plus_trial_subscribed|plus_founder_paid|plus_streak_shield_used)$/;
 
 async function bump(db, kind, at = now()) {
   if (!CLIENT_KINDS.has(kind) && !SERVER_KINDS.test(kind)) return false;

@@ -160,6 +160,25 @@
     }));
   }
 
+  // ── Protección de racha (Plus) ──
+  // Plus: cuántos días de protección quedan este mes. Sin Plus y con una racha recién cortada: la invitación.
+  function streakShieldNote(sh) {
+    if (!sh || !sh.per_month || L !== 'es') return null;
+    const plusHref = route('plus') + '?utm_source=perfil&utm_campaign=racha';
+    if (sh.plus) {
+      const left = Math.max(0, sh.per_month - sh.used_month);
+      return el('p', { class: 'notice small pf-shield', text: `🛡️ Tu racha está protegida por Plus: si un día no jugás, se cubre sola. Te ${left === 1 ? 'queda' : 'quedan'} ${left} ${left === 1 ? 'día' : 'días'} de protección este mes.` });
+    }
+    if (sh.lost) {
+      try { if (!sessionStorage.getItem('pc_streak_lost')) { sessionStorage.setItem('pc_streak_lost', '1'); api('/api/ui-event', { method: 'POST', body: { kind: 'plus_streak_lost_shown' }, keepalive: true }).catch(() => {}); } } catch (e) { /* sin almacenamiento */ }
+      return el('div', { class: 'notice pf-shield lost' },
+        el('p', {}, el('b', { text: `Se cortó tu racha de ${sh.lost} días.` }), ` Todavía la podés recuperar: con Plus la racha se protege sola (hasta ${sh.per_month} días por mes sin jugar). Activalo hoy y vuelve.`),
+        el('a', { class: 'btn primary small', href: plusHref, text: 'Recuperar mi racha con Plus',
+          onclick: () => { api('/api/ui-event', { method: 'POST', body: { kind: 'plus_streak_lost_click' }, keepalive: true }).catch(() => {}); } }));
+    }
+    return null;
+  }
+
   // ── Cabecera ──
   function header() {
     const a = sum.account; const s = sum.stats || {}; const pr = prefs();
@@ -204,6 +223,8 @@
       add(box, await recoBlock());
       return;
     }
+    const shieldNote = streakShieldNote(s.streak_shield);
+    if (shieldNote) add(box, shieldNote);
     add(box, section(p('sec_overview'), el('div', { class: 'kpis' },
       kpi('unique_solved', num(s.unique_solved), s.unique_attempted ? `${num(s.unique_attempted)} ${L === 'es' ? 'distintos jugados' : 'distinct played'}` : null),
       kpi('games', num(s.games)), kpi('completed', num(s.completed)), kpi('solved_games', num(s.solved_games)),

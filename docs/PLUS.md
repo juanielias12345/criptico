@@ -97,3 +97,21 @@ bajas del período, el embudo completo (invitación → página → prueba grati
 abierto → compra), el gráfico día por día y la lista de las últimas 100 compras con cuenta, plan,
 estado y fecha. El Resumen del panel suma una fila «Plus» con los mismos números clave.
 API: `GET /api/admin/analytics/plus?period=30d`.
+
+## Plus fundador (pago único) y protección de racha
+
+**Plus fundador.** Un solo pago y Plus para siempre (`users.plus_until` = 2999-12-31), como oferta de lanzamiento con lugares y fecha límite.
+- **Producto en Polar:** de pago único (no recurrente). Su id va en `POLAR_PRODUCT_FOUNDER`, y el webhook de Polar tiene que mandar `order.paid` y `order.refunded`. Sin ese producto, la oferta no aparece.
+- **Ajustes:**
+  - `growth.founder_until`: último día de la oferta (AAAA-MM-DD, UTC). Vacío la apaga.
+  - `growth.founder_slots`: cantidad de lugares.
+  - `growth.founder_price`: el precio que se muestra. Tiene que coincidir con Polar.
+- **Compras:** se guardan en `plus_purchases`. Un reembolso devuelve la cuenta al plan gratis.
+- **Bloqueos:** un fundador no puede suscribirse, y ningún aviso de una suscripción vieja le baja el Plus.
+- **Panel:** muestra «Fundadores (pago único)» y los contadores `plus_checkout_founder` y `plus_founder_paid`.
+
+**Protección de racha.** Con Plus, los días sin jugar hasta ayer se cubren solos y la racha sigue. Un día cubierto no suma, pero tampoco corta la racha.
+- **Tope:** `growth.plus_streak_shields` días por mes (UTC); con 0 queda apagada. Solo se cubre la racha de 2 días o más, y únicamente si el hueco completo entra en el tope.
+- **Cuándo se calcula:** al ver el perfil propio o al terminar una partida. Los días cubiertos se guardan en `streak_shields` y quedan aunque después deje Plus.
+- **Sin Plus:** si la racha (de 3 días o más) se cortó hace poco y Plus todavía puede cubrir el hueco, el perfil muestra «Recuperar mi racha con Plus». Al activar la prueba o pagar, la racha vuelve.
+- **Contadores:** `plus_streak_lost_shown`, `plus_streak_lost_click` y `plus_streak_shield_used`.
