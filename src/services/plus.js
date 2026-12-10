@@ -27,6 +27,8 @@ const GRACE_MS = 3 * 86400000;          // margen si el cobro de la renovación 
 const SIGNATURE_TOLERANCE_S = 5 * 60;   // avisos con más de 5 minutos de diferencia se rechazan
 const SETTING = 'billing.polar';
 const TRIAL_SETTING = 'growth.plus_trial_days';
+// Plus fundador: pago único, Plus para siempre (hasta esta fecha lejana).
+const LIFETIME_UNTIL = '2999-12-31T00:00:00.000Z';
 
 const cfgOf = (config) => config.polar || {};
 const apiBase = (config) => (cfgOf(config).server === 'sandbox' ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1');
@@ -39,6 +41,7 @@ function productIds(config) {
   const c = cfgOf(config);
   return Object.fromEntries([['monthly', c.productMonthly], ['yearly', c.productYearly]].filter(([, id]) => id));
 }
+const isFounderProduct = (config, productId) => !!(cfgOf(config).productFounder && String(cfgOf(config).productFounder) === String(productId || ''));
 const planOf = (config, productId) => Object.entries(productIds(config)).find(([, id]) => String(id) === String(productId))?.[0] || null;
 
 // El pago se habilita con las claves y los términos del plan (con Polar) publicados.
@@ -51,17 +54,36 @@ function isPlus(user) {
   return !!(user && user.plus_until && Date.parse(user.plus_until) > Date.now());
 }
 
+// ── Plus fundador (pago único) ──
+// Se ofrece mientras haya producto en Polar, la fecha límite no pasó y quedan lugares.
+async function founderOffer(db, config, user = null) {
+  const until = String((await getSetting(db, 'growth.founder_until')) || '');
+  const slots = Math.max(0, Math.floor(Number(await getSetting(db, 'growth.founder_slots')) || 0));
+  const price = String((await getSetting(db, 'growth.founder_price')) || '');
+  const open = /^\d{4}-\d{2}-\d{2}$/.test(until) && Date.now() < Date.parse(until + 'T00:00:00Z') + 86400000;
+  const product = !!cfgOf(config).productFounder;
+  let sold = 0; let owned = false;
+  if (product && open) sold = Number((await db.get("SELECT COUNT(*) AS n FROM plus_purchases WHERE product = 'founder' AND status = 'paid'")).n || 0);
+  if (user) owned = !!(await db.get("SELECT 1 FROM plus_purchases WHERE user_id = ? AND product = 'founder' AND status = 'paid' LIMIT 1", [user.id]));
+  const left = Math.max(0, slots - sold);
+  return { available: !!(product && open && left > 0 && (await available(db, config))), price, until: open ? until : null, slots, left, owned };
+}
+const isFounder = async (db, userId) => !!(userId && await db.get("SELECT 1 FROM plus_purchases WHERE user_id = ? AND product = 'founder' AND status = 'paid' LIMIT 1", [userId]));
+
 const PORTAL_PATH = '/api/billing/plus/portal';
 async function status(db, config, user) {
   const sub = user ? await db.get('SELECT plan, status, renews_at, ends_at, portal_url FROM subscriptions WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1', [user.id]) : null;
   const ok = await available(db, config);
   const ids = ok ? productIds(config) : {};
   const days = await trialDays(db);
-  const paying = !!(sub && ['active', 'on_trial', 'past_due'].includes(sub.status));
+  const founder = await founderOffer(db, config, user);
+  const paying = !!((sub && ['active', 'on_trial', 'past_due'].includes(sub.status)) || founder.owned);
   return {
+    founder,
     available: ok,
     trial: { days, can_start: !!(user && days > 0 && canTrial(user, sub)), active: !!(user && isPlus(user) && user.plus_trial_at && !paying),
-      used: !!(user && user.plus_trial_at), ends: user && user.plus_trial_at && !paying ? user.plus_until || null : null }, plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { ...p, available: ok && !!ids[k] }])),
+      used: !!(user && user.plus_trial_at), ends: user && user.plus_trial_at && !paying ? user.plus_until || null : null }, plans: { ...Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { ...p, available: ok && !!ids[k] }])),
+      founder: { price: founder.price, per: 'pago único', available: founder.available, left: founder.left, slots: founder.slots, until: founder.until } },
     active: isPlus(user), until: user ? user.plus_until || null : null,
     subscription: sub ? { plan: sub.plan, status: sub.status, renews_at: sub.renews_at, ends_at: sub.ends_at } : null,
     manage_url: PORTAL_PATH,
@@ -100,12 +122,19 @@ const authHeaders = (config) => ({ Accept: 'application/json', 'Content-Type': '
 async function checkout(db, config, user, plan = 'monthly', fetchImpl = fetch) {
   if (!user) throw new HttpError(401, 'login_required', 'Entrá o creá una cuenta gratis para hacerte Plus.');
   if (!(await available(db, config))) throw new HttpError(503, 'not_configured', 'El pago todavía no está disponible.');
-  const product = productIds(config)[plan];
+  let product = productIds(config)[plan];
+  if (plan === 'founder') {
+    const offer = await founderOffer(db, config, user);
+    if (offer.owned) throw new HttpError(409, 'already_active', 'Ya sos Plus fundador.');
+    if (!offer.available) throw new HttpError(410, 'founder_closed', 'La oferta de fundador ya cerró. Podés seguir con el plan anual.');
+    product = cfgOf(config).productFounder;
+  }
   if (!product) throw new HttpError(400, 'invalid_plan');
-  // Durante la prueba gratis se puede pasar a pago; con una suscripción vigente, no.
+  // Durante la prueba gratis se puede pasar a pago; con una suscripción vigente o siendo fundador, no.
   if (isPlus(user) && await db.get(`SELECT 1 FROM subscriptions WHERE user_id = ? AND status IN ('active','on_trial','past_due') LIMIT 1`, [user.id])) {
     throw new HttpError(409, 'already_active', 'Ya sos Plus.');
   }
+  if (plan !== 'founder' && await isFounder(db, user.id)) throw new HttpError(409, 'already_active', 'Ya sos Plus fundador: tenés Plus para siempre.');
   const res = await fetchImpl(`${apiBase(config)}/checkouts/`, {
     method: 'POST', headers: authHeaders(config),
     body: JSON.stringify({ products: [product], external_customer_id: user.id, metadata: { user_id: user.id, plan },
@@ -192,6 +221,7 @@ async function handleWebhook(db, config, raw, headers) {
   try { ev = JSON.parse(buf.toString('utf8')); } catch { throw new HttpError(400, 'invalid_json'); }
   const kind = String(ev.type || '');
   const data = ev.data || {};
+  if (/^order\.(paid|refunded)$/.test(kind) && data.id && isFounderProduct(config, data.product_id)) return founderOrder(db, id, kind, data);
   if (!/^subscription\./.test(kind) || !data.id) return { ok: true, ignored: kind || null };
   const plan = planOf(config, data.product_id);
   if (!plan) return { ok: true, ignored: 'other_product' };
@@ -212,7 +242,9 @@ async function handleWebhook(db, config, raw, headers) {
       ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(subscriptions.user_id, excluded.user_id), plan = excluded.plan, status = excluded.status,
         renews_at = excluded.renews_at, ends_at = excluded.ends_at, updated_at = excluded.updated_at`,
     [subId, user ? user.id : null, plan, st, renews, ends, now()]);
-    if (user) await t.run('UPDATE users SET plus_until = ? WHERE id = ?', [until, user.id]);
+    // A quien es fundador ninguna suscripción vieja le quita el Plus para siempre.
+    if (user) await t.run(`UPDATE users SET plus_until = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM plus_purchases p
+      WHERE p.user_id = users.id AND p.product = 'founder' AND p.status = 'paid')`, [until, user.id]);
     await t.run('INSERT OR IGNORE INTO payment_events (id, provider, kind) VALUES (?, ?, ?)', [eventId, 'polar', kind]);
   });
   if (kind === 'subscription.created') {
@@ -224,13 +256,42 @@ async function handleWebhook(db, config, raw, headers) {
   return { ok: true, user: !!user, until };
 }
 
+// Orden de pago único del producto fundador: pagada → Plus para siempre; reembolsada → se quita.
+async function founderOrder(db, deliveryId, kind, data) {
+  const eventId = `polar:${deliveryId}`;
+  if (await db.get('SELECT id FROM payment_events WHERE id = ?', [eventId])) return { ok: true, duplicate: true };
+  const orderId = `polar:order:${data.id}`;
+  const prev = await db.get('SELECT user_id FROM plus_purchases WHERE id = ?', [orderId]);
+  const claimed = (data.metadata || {}).user_id || (data.customer || {}).external_id;
+  const owner = prev && prev.user_id ? prev.user_id : claimed;
+  const user = owner ? await db.get('SELECT id FROM users WHERE id = ?', [String(owner)]) : null;
+  const paid = kind === 'order.paid';
+  const at = now();
+  let fresh = false;
+  await db.tx(async (t) => {
+    const r = await t.run(`INSERT INTO plus_purchases (id, user_id, provider, product, status, created_at, updated_at) VALUES (?, ?, 'polar', 'founder', ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(plus_purchases.user_id, excluded.user_id), status = excluded.status, updated_at = excluded.updated_at`,
+    [orderId, user ? user.id : null, paid ? 'paid' : 'refunded', at, at]);
+    fresh = paid && !prev && r.changes > 0;
+    if (user && paid) await t.run('UPDATE users SET plus_until = ? WHERE id = ?', [LIFETIME_UNTIL, user.id]);
+    // Reembolso: vuelve al plan gratis salvo que tenga una suscripción vigente (sus avisos vuelven a fijar la fecha).
+    if (user && !paid) await t.run(`UPDATE users SET plus_until = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM subscriptions s
+      WHERE s.user_id = users.id AND s.status IN ('active','on_trial','past_due'))`, [at, user.id]);
+    await t.run('INSERT OR IGNORE INTO payment_events (id, provider, kind) VALUES (?, ?, ?)', [eventId, 'polar', kind]);
+  });
+  if (fresh) await UI.bump(db, 'plus_founder_paid').catch(() => {});
+  await audit(db, { actorId: null, action: 'billing.founder', targetKind: 'user', targetId: user ? user.id : null, details: { source: kind, order: data.id } });
+  return { ok: true, user: !!user, founder: paid };
+}
+
 // ── Panel: suscriptores, compras y embudo de Plus (ver docs/PLUS.md) ──
 // Lee tablas chicas (subscriptions, ui_events_daily) y cuenta usuarios Plus con un índice simple:
 // unas pocas lecturas por apertura del panel.
 const FUNNEL_KINDS = ['plus_page_view', 'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss', 'plus_taste_start', 'plus_taste_done',
   'plus_taste_click', 'plus_checkout_monthly', 'plus_checkout_yearly', 'plus_checkout_created', 'plus_subscribed',
   'plus_trial_started', 'plus_trial_signup', 'plus_trial_banner_shown', 'plus_trial_banner_click', 'plus_trial_subscribed',
-  'plus_gift_shown', 'plus_gift_click', 'plus_gift_dismiss', 'plus_anon_shown', 'plus_anon_click', 'plus_trial_nudge_shown', 'plus_trial_nudge_click'];
+  'plus_gift_shown', 'plus_gift_click', 'plus_gift_dismiss', 'plus_anon_shown', 'plus_anon_click', 'plus_trial_nudge_shown', 'plus_trial_nudge_click',
+  'plus_checkout_founder', 'plus_founder_paid', 'plus_streak_lost_shown', 'plus_streak_lost_click', 'plus_streak_shield_used'];
 const MONTHLY_USD = { monthly: 1.5, yearly: 1 };   // ingreso mensual equivalente por plan (USD 12 / 12)
 async function adminSummary(db, { from, to }) {
   const at = now();
@@ -241,6 +302,7 @@ async function adminSummary(db, { from, to }) {
   const plusUsers = Number((await db.get('SELECT COUNT(*) AS n FROM users WHERE plus_until > ?', [at])).n || 0);
   const trials = await db.get(`SELECT SUM(CASE WHEN plus_until > ? THEN 1 ELSE 0 END) AS active, COUNT(*) AS total FROM users u
     WHERE plus_trial_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = u.id)`, [at]);
+  const founders = Number((await db.get("SELECT COUNT(*) AS n FROM plus_purchases WHERE product = 'founder' AND status = 'paid'")).n || 0);
   const cancelling = Number((await db.get(`SELECT COUNT(DISTINCT s.user_id) AS n FROM subscriptions s JOIN users u ON u.id = s.user_id
     WHERE u.plus_until > ? AND s.status = 'cancelled'`, [at])).n || 0);
   const subs = await db.all(`SELECT s.id, s.plan, s.status, s.renews_at, s.ends_at, s.created_at, s.updated_at, s.provider, u.id AS user_id, u.username, u.display_name, u.plus_until
@@ -252,7 +314,7 @@ async function adminSummary(db, { from, to }) {
   const days = {};
   for (const r of rows) { totals[r.kind] += Number(r.n || 0); (days[r.day] = days[r.day] || {})[r.kind] = Number(r.n || 0); }
   return {
-    subscribers: { total: byPlan.monthly + byPlan.yearly, monthly: byPlan.monthly, yearly: byPlan.yearly, cancelling, plus_users: plusUsers,
+    subscribers: { total: byPlan.monthly + byPlan.yearly, monthly: byPlan.monthly, yearly: byPlan.yearly, founders, cancelling, plus_users: plusUsers,
       trial_active: Number(trials.active || 0), trial_total: Number(trials.total || 0),
       mrr_usd: Math.round((byPlan.monthly * MONTHLY_USD.monthly + byPlan.yearly * MONTHLY_USD.yearly) * 100) / 100 },
     period: { new_subscriptions: subs.filter((x) => inPeriod(x.created_at)).length,
@@ -319,4 +381,4 @@ async function comparison(db, user, lang = 'es') {
   return { days: BENCH_DAYS, computed_at: community.length ? community[0].computed_at : null, rows };
 }
 
-module.exports = { trialDays, startTrial, benchmarks, comparison, PLANS, configured, available, isPlus, status, checkout, portal, handleWebhook, untilFor, statusOf, SETTING, adminSummary, FUNNEL_KINDS };
+module.exports = { founderOffer, isFounder, LIFETIME_UNTIL, trialDays, startTrial, benchmarks, comparison, PLANS, configured, available, isPlus, status, checkout, portal, handleWebhook, untilFor, statusOf, SETTING, adminSummary, FUNNEL_KINDS };

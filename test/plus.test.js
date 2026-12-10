@@ -369,3 +369,100 @@ test('cuenta nueva con la prueba de Plus incluida (growth.plus_trial_on_signup)'
     assert.equal((await client(env.base).post('/api/ui-event', { kind: k })).status, 204, k);
   }
 });
+
+const PF = '33333333-3333-4333-8333-333333333333';   // producto fundador (pago único)
+function order(type, userId, orderId, attrs = {}) {
+  return { type, timestamp: new Date().toISOString(), data: { id: orderId, status: type === 'order.refunded' ? 'refunded' : 'paid', product_id: PF,
+    metadata: userId ? { user_id: userId, plan: 'founder' } : {}, customer: { id: 'cus-f', external_id: userId || null }, ...attrs } };
+}
+
+test('Plus fundador: pago único da Plus para siempre, con lugares y fecha límite; el reembolso lo quita', async () => {
+  configure();
+  await setSetting(env.db, 'billing.polar', true, null);
+  const fede = await player('fede_fundador');
+  let st = await fede.c.get('/api/billing/plus');
+  assert.equal(st.json.plans.founder.available, false, 'sin producto fundador en Polar no se ofrece');
+  assert.equal((await fede.c.post('/api/billing/plus/checkout', { plan: 'founder' })).status, 410);
+  env.config.polar.productFounder = PF;
+  await setSetting(env.db, 'growth.founder_until', new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), null);
+  await setSetting(env.db, 'growth.founder_slots', 2, null);
+  st = await fede.c.get('/api/billing/plus');
+  assert.equal(st.json.plans.founder.available, true);
+  assert.equal(st.json.plans.founder.left, 2);
+  const page = await fede.c.get('/es/plus');
+  assert.match(page.text, /data-plan="founder"/);
+  assert.match(page.text, /quedan 2 de 2 lugares/);
+  assert.match(page.text, /Tu racha, protegida/);
+
+  const co = await fede.c.post('/api/billing/plus/checkout', { plan: 'founder' });
+  assert.equal(co.status, 200, co.text);
+  const sent = polar.checkouts.pop();
+  assert.deepEqual(sent.products, [PF]);
+  assert.equal(sent.metadata.plan, 'founder');
+
+  assert.equal((await hook(order('order.created', fede.user.id, 'ord-1'))).json.ignored, 'order.created', 'solo cuenta la orden pagada');
+  const r = await hook(order('order.paid', fede.user.id, 'ord-1'));
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal(r.json.founder, true);
+  st = await fede.c.get('/api/billing/plus');
+  assert.equal(st.json.active, true);
+  assert.equal(st.json.founder.owned, true);
+  assert.equal(st.json.plans.founder.left, 1, 'un lugar menos');
+  assert.ok(Date.parse(st.json.until) > Date.now() + 500 * 365 * 86400000, 'Plus para siempre');
+  assert.equal((await fede.c.post('/api/billing/plus/checkout', { plan: 'founder' })).status, 409);
+  assert.equal((await fede.c.post('/api/billing/plus/checkout', { plan: 'monthly' })).status, 409, 'el fundador no se suscribe');
+
+  // Un aviso viejo de suscripción no le quita el Plus para siempre.
+  await hook(event('subscription.revoked', fede.user.id, { status: 'canceled', ended_at: days(-1), current_period_end: days(-1) }, 'sub-vieja-fede'));
+  assert.equal((await fede.c.get('/api/billing/plus')).json.active, true);
+
+  // Fecha límite vencida: se cierra la oferta.
+  await setSetting(env.db, 'growth.founder_until', '2020-01-01', null);
+  assert.equal((await (await player('gala_tarde')).c.get('/api/billing/plus')).json.plans.founder.available, false);
+  await setSetting(env.db, 'growth.founder_until', new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), null);
+
+  assert.equal((await PLUS.adminSummary(env.db, { from: '2020-01-01T00:00:00Z', to: '2100-01-01T00:00:00Z' })).subscribers.founders, 1);
+
+  const ref = await hook(order('order.refunded', null, 'ord-1'));
+  assert.equal(ref.status, 200);
+  st = await fede.c.get('/api/billing/plus');
+  assert.equal(st.json.active, false, 'reembolso: vuelve al plan gratis');
+  assert.equal(st.json.plans.founder.left, 2);
+  env.config.polar.productFounder = '';
+});
+
+test('protección de racha: Plus cubre los días sin jugar (tope por mes); sin Plus, invitación a recuperarla', async () => {
+  const PROFILE = require('../src/services/profile');
+  const ivo = await player('ivo_racha');
+  const pid = 'pl-ivo-racha';
+  await env.db.run('INSERT INTO players(id, user_id) VALUES (?, ?)', [pid, ivo.user.id]);
+  const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  await env.db.run('DELETE FROM player_days WHERE player_id = ?', [pid]);
+  // Jugó 5 días seguidos y faltó ayer y anteayer.
+  for (const n of [7, 6, 5, 4, 3]) await env.db.run('INSERT INTO player_days(player_id, day, games, solved) VALUES (?,?,1,1)', [pid, day(n)]);
+  const ids = (await env.db.all('SELECT id FROM players WHERE user_id = ?', [ivo.user.id])).map((r) => r.id);
+  const unit = { ids };
+  let f = await PROFILE.facts(env.db, unit.ids, { userId: ivo.user.id, protect: true });
+  assert.equal(f.day_streak, 0, 'sin Plus la racha se cortó');
+  assert.equal(f.streak_shield.lost, 5, 'invitación: racha de 5 que Plus puede recuperar');
+  await env.db.run('UPDATE users SET plus_until = ? WHERE id = ?', [days(7), ivo.user.id]);
+  f = await PROFILE.facts(env.db, unit.ids, { userId: ivo.user.id });
+  assert.equal(f.day_streak, 0, 'sin protect (perfil público) no se crean protecciones');
+  f = await PROFILE.facts(env.db, unit.ids, { userId: ivo.user.id, protect: true });
+  assert.equal(f.day_streak, 5, 'Plus cubrió los 2 días: la racha sigue (los días cubiertos no suman)');
+  assert.equal(f.streak_shield.lost, 0);
+  assert.equal((await env.db.get('SELECT COUNT(*) AS n FROM streak_shields WHERE user_id = ?', [ivo.user.id])).n, 2);
+  // Juega hoy: la racha suma.
+  await env.db.run('INSERT INTO player_days(player_id, day, games, solved) VALUES (?,?,1,1)', [pid, day(0)]);
+  f = await PROFILE.facts(env.db, unit.ids, { userId: ivo.user.id, protect: true });
+  assert.equal(f.day_streak, 6);
+  // Las protecciones quedan aunque deje Plus.
+  await env.db.run('UPDATE users SET plus_until = NULL WHERE id = ?', [ivo.user.id]);
+  f = await PROFILE.facts(env.db, unit.ids, { userId: ivo.user.id });
+  assert.equal(f.day_streak, 6);
+  // Tope por mes: un hueco mayor que los días que quedan no se cubre.
+  assert.deepEqual(PROFILE.dayStreaks([day(5), day(4)], [day(3)]), { current: 0, best: 2 });
+  const prof = await ivo.c.get('/api/me/profile');
+  assert.equal(prof.status, 200, prof.text);
+  assert.equal(prof.json.stats.streak_shield.per_month, 2);
+});

@@ -59,18 +59,60 @@ const medianJs = (arr) => {
 };
 
 // ── Rachas ──
-function dayStreaks(days) {
-  // days: lista ordenada de 'AAAA-MM-DD' (UTC) con al menos una partida.
+// Racha hasta cada día: los días protegidos (Plus) unen la racha pero no suman.
+function runs(days, shields) {
+  const real = new Set(days);
+  const all = [...new Set([...days, ...(shields || [])])].sort();
   let best = 0; let run = 0; let prev = null;
-  for (const d of days) {
-    run = prev && Date.parse(d) - Date.parse(prev) === DAY ? run + 1 : 1;
+  for (const d of all) {
+    const add = real.has(d) ? 1 : 0;
+    run = prev && Date.parse(d) - Date.parse(prev) === DAY ? run + add : add;
     best = Math.max(best, run); prev = d;
   }
-  const last = days[days.length - 1];
+  return { best, run, last: prev };
+}
+function dayStreaks(days, shields = null) {
+  // days: lista ordenada de 'AAAA-MM-DD' (UTC) con al menos una partida; shields: días cubiertos por Plus.
+  const { best, run, last } = runs(days, shields);
   const today = dayStr(Date.now()); const yesterday = dayStr(Date.now() - DAY);
-  // La racha actual sigue viva si jugó hoy o ayer: descansar un día no la «rompe» hasta mañana.
+  // La racha actual sigue viva si jugó (o quedó protegido) hoy o ayer: descansar un día no la «rompe» hasta mañana.
   const current = last === today || last === yesterday ? run : 0;
   return { current, best };
+}
+
+// Protección de racha (Plus, growth.plus_streak_shields días por mes): si una cuenta Plus dejó de jugar
+// uno o más días hasta ayer, esos días se cubren solos y la racha sigue. Se guardan una vez (streak_shields)
+// y quedan aunque después deje Plus. Solo se escribe cuando hay un hueco nuevo que cubrir.
+const SHIELD_MIN_RUN = 2;
+async function streakShields(db, userId, days, { protect = false } = {}) {
+  if (!userId) return { shields: [], lost: 0, used_month: 0, per_month: 0, plus: false };
+  const stored = (await db.all('SELECT day FROM streak_shields WHERE user_id = ? ORDER BY day', [userId])).map((r) => r.day);
+  const { getSetting } = require('./settings');
+  const perMonth = Math.max(0, Math.floor(Number(await getSetting(db, 'growth.plus_streak_shields')) || 0));
+  const u = await db.get('SELECT plus_until FROM users WHERE id = ?', [userId]);
+  const plus = isPlusRow(u);
+  const today = dayStr(Date.now()); const yesterday = dayStr(Date.now() - DAY);
+  const month = today.slice(0, 7);
+  const usedIn = (m) => stored.filter((d) => d.slice(0, 7) === m).length;
+  // Hueco final: días sin jugar entre el último día anterior a hoy (jugado o protegido) y ayer.
+  const before = runs(days.filter((d) => d < today), stored.filter((d) => d < today));
+  const gap = [];
+  if (before.last && before.run >= SHIELD_MIN_RUN) for (let t = Date.parse(before.last) + DAY; t <= Date.parse(yesterday); t += DAY) gap.push(dayStr(t));
+  let shields = stored;
+  if (gap.length && plus && perMonth && protect) {
+    const need = {};
+    for (const d of gap) need[d.slice(0, 7)] = (need[d.slice(0, 7)] || 0) + 1;
+    if (Object.entries(need).every(([m, n]) => usedIn(m) + n <= perMonth)) {
+      for (const d of gap) await db.run('INSERT OR IGNORE INTO streak_shields(user_id, day) VALUES (?,?)', [userId, d]);
+      shields = [...stored, ...gap].sort();
+      const UI = require('./uievents');
+      for (let i = 0; i < gap.length; i++) await UI.bump(db, 'plus_streak_shield_used').catch(() => {});
+    }
+  }
+  // Racha cortada hace poco que Plus todavía puede cubrir (hueco de hasta growth.plus_streak_shields días):
+  // dato para invitar a Plus. Al activarlo, la próxima vista del perfil cubre el hueco y la racha vuelve.
+  const lost = !plus && perMonth && gap.length && gap.length <= perMonth && before.run >= 3 ? before.run : 0;
+  return { shields, lost, used_month: shields.filter((d) => d.slice(0, 7) === month).length, per_month: perMonth, plus };
 }
 
 async function playDays(db, ids) {
@@ -89,7 +131,7 @@ async function consecutiveSolves(db, ids, lang) {
 }
 
 // ── Hechos base (alimentan logros, niveles y resumen) ──
-async function facts(db, ids) {
+async function facts(db, ids, { userId = null, protect = false } = {}) {
   if (!ids.length) return null;
   const p = marks(ids);
   const a = await db.get(`SELECT COUNT(*) AS games,
@@ -123,9 +165,11 @@ async function facts(db, ids) {
   const studied = await db.get(`SELECT COUNT(*) AS n FROM (SELECT g.clue_id FROM games g WHERE g.player_id IN (${p}) AND ${COUNTED}
     GROUP BY g.clue_id HAVING SUM(g.status = 'revealed') > 0 AND SUM(g.status = 'solved') = 0)`, ids);
   const days = await playDays(db, ids);
-  const s = dayStreaks(days.map((d) => d.day));
+  const sh = await streakShields(db, userId, days.map((d) => d.day), { protect });
+  const s = dayStreaks(days.map((d) => d.day), sh.shields);
   f.days_played = days.length; f.days_with_solve = days.filter((d) => d.solved > 0).length;
   f.day_streak = s.current; f.day_streak_best = s.best;
+  f.streak_shield = { per_month: sh.per_month, used_month: sh.used_month, plus: sh.plus, lost: sh.lost };
   // Volver después de 30 días o más sin jugar.
   f.comeback = 0;
   for (let i = 1; i < days.length; i++) if (Date.parse(days[i].day) - Date.parse(days[i - 1].day) >= 30 * DAY) { f.comeback = 1; break; }
@@ -168,7 +212,7 @@ const ACH_CODES = ACHIEVEMENTS.flatMap((a) => a.tiers.map((t) => `${a.family}_${
 
 async function evaluateAchievements(db, unit, gameId) {
   if (!unit.owner || !unit.ids.length) return [];
-  const f = await facts(db, unit.ids);
+  const f = await facts(db, unit.ids, { userId: unit.userId, protect: true });
   const earned = new Set((await db.all('SELECT code FROM achievements_earned WHERE owner = ?', [unit.owner])).map((r) => r.code));
   const fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -194,7 +238,7 @@ async function onGameFinished(db, playerId, gameId) {
 }
 
 async function achievementList(db, unit) {
-  const f = unit.ids.length ? await facts(db, unit.ids) : null;
+  const f = unit.ids.length ? await facts(db, unit.ids, { userId: unit.userId }) : null;
   const earned = unit.owner ? new Map((await db.all('SELECT code, earned_at FROM achievements_earned WHERE owner = ?', [unit.owner])).map((r) => [r.code, r.earned_at])) : new Map();
   return ACHIEVEMENTS.map((a) => {
     const value = f ? f[a.metric] || 0 : 0;
@@ -226,7 +270,7 @@ function xpOf(f, achievements) {
 
 // ── Resumen ──
 async function summary(db, unit, user) {
-  const f = await facts(db, unit.ids);
+  const f = await facts(db, unit.ids, { userId: unit.userId, protect: true });
   const achN = unit.owner ? (await db.get('SELECT COUNT(*) AS n FROM achievements_earned WHERE owner = ?', [unit.owner])).n : 0;
   const recent = unit.owner ? await db.all('SELECT code, earned_at FROM achievements_earned WHERE owner = ? ORDER BY earned_at DESC LIMIT 4', [unit.owner]) : [];
   let median = null; let mastered = 0;
@@ -249,7 +293,7 @@ async function summary(db, unit, user) {
       avg_solve_ms: f.avg_solve_ms ? Math.round(f.avg_solve_ms) : null, median_solve_ms: median, best_solve_ms: f.best_solve_ms || null,
       active_ms: f.active_ms, day_streak: f.day_streak, day_streak_best: f.day_streak_best, hints: f.hints, languages: f.languages,
       categories: f.categories, mechanisms_tried: f.mechanisms_tried, mechanisms_mastered: mastered, first_game_at: f.first_game_at, last_game_at: f.last_game_at,
-      consecutive_best: f.consecutive_best,
+      consecutive_best: f.consecutive_best, streak_shield: unit.userId ? f.streak_shield : null,
     } : null,
     level: levelFor(xp), achievements: { earned: achN, total: ACH_CODES.length, recent },
   };
@@ -491,7 +535,8 @@ async function records(db, unit, q) {
   const weeks = await db.all(`SELECT date(g.started_at, 'weekday 1', '-7 days') AS week, COUNT(*) AS closed, SUM(g.status = 'solved') AS solved
     ${base} AND g.finished_at IS NOT NULL GROUP BY week HAVING closed >= ${MIN_RATE} ORDER BY 1.0 * solved / closed DESC, closed DESC LIMIT 1`, [...unit.ids, ...la]);
   const mechs = await db.get(`SELECT COUNT(DISTINCT c.mechanism) AS n ${base} AND g.status = 'solved'`, [...unit.ids, ...la]);
-  const days = lang ? null : dayStreaks((await playDays(db, unit.ids)).map((d) => d.day));
+  const dayList = lang ? null : (await playDays(db, unit.ids)).map((d) => d.day);
+  const days = lang ? null : dayStreaks(dayList, (await streakShields(db, unit.userId, dayList)).shields);
   return { lang, empty: false, by_difficulty: byDifficulty, by_mechanism: byMechanism, consecutive_best: cons.best,
     day_streak_best: days ? days.best : null, best_session: bestSession.solved ? bestSession : null,
     best_week: weeks[0] ? { week: weeks[0].week, closed: weeks[0].closed, solved: weeks[0].solved, solve_rate: r1((weeks[0].solved / weeks[0].closed) * 100) } : null,
@@ -687,7 +732,7 @@ async function publicProfile(db, username) {
   if (!u) return null;
   const share = parseJson(u.profile_share, {});
   const unit = { ids: (await db.all('SELECT id FROM players WHERE user_id = ?', [u.id])).map((r) => r.id), owner: 'u:' + u.id, userId: u.id };
-  const f = unit.ids.length ? await facts(db, unit.ids) : null;
+  const f = unit.ids.length ? await facts(db, unit.ids, { userId: unit.userId }) : null;
   const out = { name: u.public_name || u.username, username: u.username, avatar: u.avatar || null, plus: isPlusRow(u) };
   if (share.level) { const achN = (await db.get('SELECT COUNT(*) AS n FROM achievements_earned WHERE owner = ?', [unit.owner])).n; out.level = levelFor(xpOf(f, achN)).level; }
   if (share.solved) out.unique_solved = f ? f.unique_solved : 0;

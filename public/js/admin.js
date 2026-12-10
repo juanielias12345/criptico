@@ -672,7 +672,7 @@
     const f = d.funnel; const S = d.subscribers;
     const rate = (a, b) => (b ? pct((a / b) * 100) : NA);
     const usd = (v) => 'USD ' + nf(v);
-    const checkout = f.plus_checkout_monthly + f.plus_checkout_yearly;
+    const checkout = f.plus_checkout_monthly + f.plus_checkout_yearly + (f.plus_checkout_founder || 0);
     const steps = [
       ['Vieron una invitación a Plus (al resolver o al terminar el diario)', f.plus_upsell_shown, ''],
       ['… la tocaron', f.plus_upsell_click, rate(f.plus_upsell_click, f.plus_upsell_shown) + ' de las vistas'],
@@ -691,20 +691,25 @@
       ['… lo tocaron', f.plus_trial_nudge_click, rate(f.plus_trial_nudge_click, f.plus_trial_nudge_shown) + ' de las vistas'],
       ['… vieron el aviso de fin de prueba', f.plus_trial_banner_shown, ''],
       ['… lo tocaron', f.plus_trial_banner_click, rate(f.plus_trial_banner_click, f.plus_trial_banner_shown) + ' de los avisos'],
-      ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],
+      ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + nf(f.plus_checkout_founder || 0, 0) + ' fundador · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],
       ['Se abrió la página de pago', f.plus_checkout_created, rate(f.plus_checkout_created, checkout) + ' de los clics'],
       ['Compraron (suscripciones nuevas)', f.plus_subscribed, rate(f.plus_subscribed, f.plus_checkout_created) + ' de los pagos abiertos'],
       ['… de ellas, cuentas que habían hecho la prueba gratis', f.plus_trial_subscribed, rate(f.plus_trial_subscribed, f.plus_trial_started) + ' de las pruebas'],
+      ['Compraron Plus fundador (pago único)', f.plus_founder_paid || 0, rate(f.plus_founder_paid || 0, f.plus_checkout_created) + ' de los pagos abiertos'],
+      ['Sin Plus: vieron «Perdiste tu racha»', f.plus_streak_lost_shown || 0, ''],
+      ['… lo tocaron', f.plus_streak_lost_click || 0, rate(f.plus_streak_lost_click || 0, f.plus_streak_lost_shown || 0) + ' de las vistas'],
+      ['Plus: días de racha protegidos', f.plus_streak_shield_used || 0, ''],
     ];
     const max = Math.max(1, ...steps.map((x) => x[1]));
     const series = [{ k: 'plus_page_view', t: 'Visitas a Plus' }, { k: 'plus_upsell_click', t: 'Clics en la invitación' }, { k: 'plus_checkout', t: 'Clics en pagar' }, { k: 'plus_subscribed', t: 'Compras' }];
-    const points = d.days.map((x) => ({ ...x, plus_checkout: (x.plus_checkout_monthly || 0) + (x.plus_checkout_yearly || 0) }));
+    const points = d.days.map((x) => ({ ...x, plus_checkout: (x.plus_checkout_monthly || 0) + (x.plus_checkout_yearly || 0) + (x.plus_checkout_founder || 0), plus_subscribed: (x.plus_subscribed || 0) + (x.plus_founder_paid || 0) }));
     main.replaceChildren(el('div', { class: 'adm-head' }, el('h1', { text: 'Plus: suscriptores y embudo' })),
       filterBar(q, { geo: false }),
       el('div', { class: 'cards' },
         kpi('Suscriptores activos', S.total, { def: 'Cuentas con una suscripción que se renueva (mensual o anual) y Plus vigente. Sin las canceladas.' }),
         kpi('Mensuales / anuales', nf(S.monthly, 0) + ' / ' + nf(S.yearly, 0), { txt: true, fmt: (v) => v }),
         kpi('Ingreso mensual estimado', S.mrr_usd, { fmt: usd, def: 'Mensuales × USD 1,50 + anuales × USD 1 (USD 12 / 12). Antes de comisiones e impuestos; el dato exacto está en Polar.' }),
+        kpi('Fundadores (pago único)', S.founders || 0, { def: 'Cuentas que compraron Plus fundador: un solo pago, Plus para siempre. Sin reembolsadas.' }),
         kpi('En prueba gratis ahora', S.trial_active, { def: 'Cuentas con la prueba gratis de Plus vigente y sin suscripción. Total histórico de pruebas: ' + nf(S.trial_total, 0) + '.' }),
         kpi('Cancelaron (siguen hasta fin de período)', S.cancelling, { warn: true }),
         kpi('Compras en el período', d.period.new_subscriptions, { def: 'Suscripciones nuevas creadas en el período elegido.' }),
