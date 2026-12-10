@@ -99,12 +99,12 @@ function captions(c, n) {
   const hook = pick(HOOK, n); const ask = pick(ASK, n + 2); const cta = pick(CTA, n); const tags = pick(TAGS, n);
   const clue = c.clue_text;
   return {
-    instagram_clue: `${hook}\n\n«${clue}»\n\n${ask} Dejá tu respuesta en los comentarios, pero tapala con un spoiler: la solución sale a las 21 h en historias.\n\nPista: el número entre paréntesis es la cantidad de letras.\n\n${cta} (enlace en la biografía).\n\n${tags}`,
-    facebook_clue: `${hook}\n\n«${clue}»\n\n${ask} La solución sale hoy a las 21 h. Si querés jugar este y muchos más, entrá a ${clueUrl(c)}\n\n${tags.split(' ').slice(0, 3).join(' ')}`,
-    x_clue: `${hook}\n\n«${clue}»\n\n${ask} Solución a las 21 h.`,
-    threads_clue: `${hook}\n\n«${clue}»\n\n${ask} A las 21 h subo la solución.`,
+    instagram_clue: `${hook}\n\n«${clue}»\n\n${ask} Dejá tu respuesta en los comentarios, pero tapala con un spoiler: la solución sale a las 00:00 UTC en historias.\n\nPista: el número entre paréntesis es la cantidad de letras.\n\n${cta} (enlace en la biografía).\n\n${tags}`,
+    facebook_clue: `${hook}\n\n«${clue}»\n\n${ask} La solución sale a las 00:00 UTC. Si querés jugar este y muchos más, entrá a ${clueUrl(c)}\n\n${tags.split(' ').slice(0, 3).join(' ')}`,
+    x_clue: `${hook}\n\n«${clue}»\n\n${ask} Solución a las 00:00 UTC.`,
+    threads_clue: `${hook}\n\n«${clue}»\n\n${ask} A las 00:00 UTC subo la solución.`,
     whatsapp_clue: `Buen día 👀 Este es el críptico de hoy:\n\n«${clue}»\n\nJugalo acá: ${clueUrl(c)}`,
-    x_solution: fit280(`Solución de hoy: ${c.answer} ✅\n\n${steps(c).join(' ')}`, '\n\nMañana a las 9 hay otro. playcripticos.com'),
+    x_solution: fit280(`Solución de hoy: ${c.answer} ✅\n\n${steps(c).join(' ')}`, '\n\nMañana hay otro. playcripticos.com'),
     threads_solution: `Solución: ${c.answer} ✅\n\n${steps(c).join('\n')}\n\n¿Lo habías sacado?`,
     instagram_story: `Solución del críptico de hoy: ${c.answer}.`,
     video_title: pick(['¿Sacaste el críptico de hoy?', 'Así se resuelve el críptico de hoy', '¿Lo sacás antes que termine el video?'], n),
@@ -202,11 +202,11 @@ function buildPlan(clues) {
     add('facebook_clue', 'imagen', `Día ${n} · Facebook · críptico`, cap.facebook_clue, [`${dir}/criptico.png`], { link: clueUrl(c), alt });
     if (n === 0) {
       renders.push({ kind: 'launch', path: `${dir}/lanzamiento.png` });
-      const t = 'Hoy arranca Play Crípticos 🧩\n\nCrípticos en español, gratis y sin límite: cada pista esconde una palabra, con ayudas si te trabás y la explicación de cada solución.\n\nTodos los días a las 9 hay un críptico nuevo acá, y a las 21 la solución.\n\nEmpezá en playcripticos.com';
+      const t = 'Hoy arranca Play Crípticos 🧩\n\nCrípticos en español, gratis y sin límite: cada pista esconde una palabra, con ayudas si te trabás y la explicación de cada solución.\n\nTodos los días hay un críptico nuevo acá, y a las 00:00 UTC la solución.\n\nEmpezá en playcripticos.com';
       const la = 'Anuncio: «Hoy arranca Play Crípticos». Crípticos en español, gratis y sin límite.';
       add('launch_ig', 'imagen', 'Día 0 · Instagram · lanzamiento', t + '\n\n#críptico #juegosdepalabras #acertijos #playcripticos', [`${dir}/lanzamiento.png`], { alt: la });
       add('launch_fb', 'imagen', 'Día 0 · Facebook · lanzamiento', t, [`${dir}/lanzamiento.png`], { alt: la, link: SITE });
-      add('launch_x', 'post', 'Día 0 · X · lanzamiento', 'Hoy arranca Play Crípticos: crípticos en español, gratis y sin límite. Uno nuevo cada día a las 9. playcripticos.com', [`${dir}/lanzamiento.png`], { alt: la });
+      add('launch_x', 'post', 'Día 0 · X · lanzamiento', 'Hoy arranca Play Crípticos: crípticos en español, gratis y sin límite. Uno nuevo cada día. playcripticos.com', [`${dir}/lanzamiento.png`], { alt: la });
       add('launch_threads', 'post', 'Día 0 · Threads · lanzamiento', 'Hoy arranca Play Crípticos 🧩 Crípticos en español, gratis y sin límite. Cada mañana uno nuevo; cada noche, la solución. playcripticos.com', [`${dir}/lanzamiento.png`], { alt: la });
     }
     const car = caro.find((x) => x.n === n);
