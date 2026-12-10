@@ -696,6 +696,8 @@
       ['Compraron (suscripciones nuevas)', f.plus_subscribed, rate(f.plus_subscribed, f.plus_checkout_created) + ' de los pagos abiertos'],
       ['… de ellas, cuentas que habían hecho la prueba gratis', f.plus_trial_subscribed, rate(f.plus_trial_subscribed, f.plus_trial_started) + ' de las pruebas'],
       ['Compraron Plus fundador (pago único)', f.plus_founder_paid || 0, rate(f.plus_founder_paid || 0, f.plus_checkout_created) + ' de los pagos abiertos'],
+      ['Sin Plus: llegaron al límite diario gratis («Con Plus jugás ilimitado»)', f.plus_limit_shown || 0, ''],
+      ['… tocaron el botón de Plus', f.plus_limit_click || 0, rate(f.plus_limit_click || 0, f.plus_limit_shown || 0) + ' de las vistas'],
       ['Sin Plus: vieron «Perdiste tu racha»', f.plus_streak_lost_shown || 0, ''],
       ['… lo tocaron', f.plus_streak_lost_click || 0, rate(f.plus_streak_lost_click || 0, f.plus_streak_lost_shown || 0) + ' de las vistas'],
       ['Plus: días de racha protegidos', f.plus_streak_shield_used || 0, ''],

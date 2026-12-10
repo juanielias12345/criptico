@@ -12,7 +12,7 @@ const ROUTES = {
 
 const T = {
   es: {
-    tagline: 'Crípticos sin límite, de todo el mundo',
+    tagline: 'Crípticos en español, gratis todos los días',
     nav_play: 'Jugar', nav_daily: 'Críptico del día', nav_archive: 'Archivo', nav_contribute: 'Proponer', nav_help: 'Ayuda', nav_faq: 'Preguntas frecuentes',
     nav_profile: 'Mi perfil', nav_prefs: 'País e idioma', nav_account: 'Entrar', nav_arena: 'Desafíos', mode_plus_daily: 'Crípticos Plus del día', plus_done: 'Terminaste los crípticos Plus de hoy. Mañana hay una tanda nueva.', nav_plus: 'Plus',
     home_title: 'Acertijos de palabras para mentes curiosas',
@@ -181,8 +181,8 @@ Object.assign(T.es, {
   footer_play: 'Jugar', footer_community: 'Comunidad', nav_guide: 'Mecanismos', ui_language: 'Interfaz',
   nav_articles: 'Artículos', nav_about: 'Quiénes somos', nav_contact: 'Contacto', footer_learn: 'Aprender',
   footer_made: 'Crípticos originales y de fuentes con permiso, validados uno por uno. Gratis y sin registro obligatorio para jugar.',
-  home_eyebrow: 'Crípticos en español, gratis y sin límite', home_title_a: 'Crípticos: cada pista esconde', home_title_b: 'una palabra.',
-  home_lead: 'Una parte la define; la otra la arma con un juego de letras. Encontrá las dos y resolvé tantos como quieras, sin límite diario ni registro.',
+  home_eyebrow: 'Crípticos en español, gratis y sin registro', home_title_a: 'Crípticos: cada pista esconde', home_title_b: 'una palabra.',
+  home_lead: 'Una parte la define; la otra la arma con un juego de letras. Encontrá las dos y resolvé crípticos gratis todos los días, sin registro.',
   home_cta: 'Jugar ahora', home_explore: 'Explorar el archivo', home_daily: 'Ver el desafío de hoy',
   fact_clues: 'crípticos validados', fact_langs: 'idiomas', fact_variants: 'variantes regionales',
   spec_label: 'Anatomía de una pista', spec_def: 'Definición', spec_def_txt: '«el sentimiento» dice qué buscás.',
@@ -293,12 +293,12 @@ Object.assign(T.es, {
   prefs_auto: 'Jugás con crípticos en {choice}.',
   signup_t: '¿Te está gustando? Guardá tu progreso',
   signup_body: 'Con una cuenta gratis, tu historial, tus rachas y tus logros quedan guardados y los ves en cualquier dispositivo. Además podés jugar el torneo semanal y retar a amigos a duelos.',
-  signup_effort: 'Solo pide un usuario y una contraseña; el correo es opcional. Sin cuenta seguís jugando igual, sin límite.',
+  signup_effort: 'Solo pide un usuario y una contraseña; el correo es opcional. Sin cuenta seguís jugando igual.',
   signup_cta: 'Crear cuenta gratis', signup_later: 'Ahora no',
   daily_nudge_t: 'Te falta el desafío de hoy',
   daily_nudge: 'Un mismo críptico para todos, cada día. ¿Lo probás?', daily_nudge_cta: 'Jugar el de hoy',
   daily_next_t: 'Mañana hay otro',
-  daily_next: 'El próximo desafío llega a las {time} de tu hora (en {left}). Mientras tanto, los crípticos ilimitados siguen abiertos.',
+  daily_next: 'El próximo desafío llega a las {time} de tu hora (en {left}). Mientras tanto, seguí con el modo infinito.',
   daily_next_cta: 'Seguir jugando',
   account_via_lead: 'Creá tu cuenta en un minuto. Después te preguntamos si querés sumar las partidas que jugaste en este navegador.',
 });

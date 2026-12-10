@@ -25,6 +25,8 @@ const CLIENT_KINDS = new Set([
   'plus_trial_nudge_shown', 'plus_trial_nudge_click',
   // Plus fundador (pago único) y aviso de racha perdida (protección de racha de Plus)
   'plus_checkout_founder', 'plus_streak_lost_shown', 'plus_streak_lost_click',
+  // Límite diario del juego gratis (growth.free_daily_limit): aviso «Con Plus jugás ilimitado» y su botón
+  'plus_limit_shown', 'plus_limit_click',
 ]);
 const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_signup|plus_trial_subscribed|plus_founder_paid|plus_streak_shield_used)$/;
 
