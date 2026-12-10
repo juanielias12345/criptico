@@ -169,6 +169,13 @@ const DEFAULT_SETTINGS = {
   'growth.plus_trial_on_signup': true,
   // Cuentas que nunca probaron Plus: barra «Tenés N días de Plus de regalo» (un toque los activa; «×» la calla 7 días).
   'growth.plus_gift_bar': true,
+  // Plus fundador: pago único, Plus para siempre. Se ofrece hasta la fecha (AAAA-MM-DD, UTC, inclusive) y mientras queden lugares.
+  // Hace falta el producto de pago único en Polar (POLAR_PRODUCT_FOUNDER). Fecha vacía = apagado. El precio mostrado debe coincidir con Polar.
+  'growth.founder_until': '2027-01-15',
+  'growth.founder_slots': 100,
+  'growth.founder_price': 'USD 19',
+  // Protección de racha (Plus): días sin jugar por mes (UTC) que se cubren solos para que la racha no se corte. 0 = apagada.
+  'growth.plus_streak_shields': 2,
   'growth.easy_start_games': 3,        // las primeras N partidas del modo libre de un jugador nuevo son fáciles (dificultad 1–2); 0 = apagado
   // Seguimiento de partidas (ver docs/PANEL.md)
   'analytics.abandon_minutes': 30,

@@ -34,6 +34,11 @@
     let st;
     try { st = await api('/api/billing/plus'); } catch (e) { return; }
     const me = C.getMe();
+    if (st.active && st.founder && st.founder.owned) {
+      box.replaceChildren(el('article', { class: 'plan mine' }, el('h3', { text: 'Sos fundador' }),
+        el('p', { text: '¡Gracias por apoyar Play Crípticos desde el principio! Tenés Plus para siempre, sin renovaciones.' })));
+      return;
+    }
     if (st.active && !(st.trial && st.trial.active)) {
       const sub = st.subscription;
       const renews = sub && ['active', 'on_trial', 'past_due'].includes(sub.status);
@@ -54,14 +59,15 @@
       const plan = card.dataset.plan;
       const slot = card.querySelector('.plan-cta');
       const info = st.plans[plan];
+      if (plan === 'founder' && (!info || !info.available)) { card.remove(); continue; }
       if (!info || !info.available) { slot.replaceChildren(el('button', { class: 'btn', type: 'button', disabled: true, text: 'Muy pronto' })); continue; }
       if (!me) { slot.replaceChildren(el('a', { class: 'btn primary', href: route('account') + '?next=' + encodeURIComponent(location.pathname), text: 'Creá tu cuenta y suscribite' })); continue; }
       const err = el('p', { class: 'field-error', role: 'alert' });
-      const btn = el('button', { class: 'btn ' + (plan === 'yearly' ? 'primary' : 'ink'), type: 'button', text: plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual', onclick: async () => {
+      const btn = el('button', { class: 'btn ' + (plan === 'monthly' ? 'ink' : 'primary'), type: 'button', text: plan === 'founder' ? 'Quiero ser fundador' : plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual', onclick: async () => {
         err.textContent = ''; btn.setAttribute('aria-busy', 'true'); uiEvent('plus_checkout_' + plan);
         try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan } }); location.href = r.url; } catch (x) { err.textContent = errText(x); btn.removeAttribute('aria-busy'); }
       } });
-      slot.replaceChildren(btn, el('p', { class: 'small muted', text: 'Pagás con tarjeta. Impuestos incluidos. Garantía de 10 días.' }), err);
+      slot.replaceChildren(btn, el('p', { class: 'small muted', text: plan === 'founder' ? 'Un solo pago con tarjeta. Impuestos incluidos. Garantía de 10 días.' : 'Pagás con tarjeta. Impuestos incluidos. Garantía de 10 días.' }), err);
     }
   }
 

@@ -30,6 +30,8 @@ function loadConfig(env = process.env) {
       accessToken: env.POLAR_ACCESS_TOKEN || '',
       productMonthly: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.POLAR_PRODUCT_MONTHLY || '') ? env.POLAR_PRODUCT_MONTHLY : '',
       productYearly: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.POLAR_PRODUCT_YEARLY || '') ? env.POLAR_PRODUCT_YEARLY : '',
+      // Plus fundador: producto de pago único (Plus para siempre). Opcional.
+      productFounder: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.POLAR_PRODUCT_FOUNDER || '') ? env.POLAR_PRODUCT_FOUNDER : '',
       webhookSecret: env.POLAR_WEBHOOK_SECRET || '',
       // «sandbox» para probar con https://sandbox.polar.sh; cualquier otro valor usa la cuenta real.
       server: env.POLAR_SERVER === 'sandbox' ? 'sandbox' : 'production',
