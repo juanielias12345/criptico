@@ -75,19 +75,19 @@ const T = {
     <div class="sheet" style="margin-top:36px;font-size:${clueSize(r.clue.clue_text)}px">${esc(r.clue.clue_text)}</div>
     <div style="margin-top:48px">${tiles(r.clue.answer)}</div>
     <div style="margin-top:64px;background:${C.nearSoft};color:${C.near};padding:32px 36px;font-size:34px;line-height:1.4"><b>Cómo se juega:</b> una parte de la frase define la palabra; la otra la arma con un juego de letras.</div>
-    <p style="margin-top:auto">¿La sacás? La solución sale a las 21 h.</p>
+    <p style="margin-top:auto">¿La sacás? La solución sale a las 00:00 UTC.</p>
     <div style="margin-top:40px">${foot('@playcripticos')}</div></div>`),
   solution: (r) => page(1080, 1920, `<div style="padding:180px 88px 270px;display:flex;flex-direction:column;height:100%">
     ${top(true)}<div class="k" style="margin-top:96px">${esc(r.label)}</div>
     <p style="margin-top:28px;font-family:Fraunces,Georgia,serif;font-size:48px;line-height:1.25;color:#efe7d6">«${esc(r.clue.clue_text)}»</p>
     <div style="margin-top:56px">${tiles(r.clue.answer, { fill: true, ok: true })}</div>
     <ul class="steps" style="margin-top:64px;color:#efe7d6">${r.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-    <p style="margin-top:auto">Mañana a las 9, uno nuevo.</p>
+    <p style="margin-top:auto">Mañana, uno nuevo.</p>
     <div style="margin-top:32px;color:#efe7d6">${foot()}</div></div>`, { dark: true }),
   launch: () => page(1080, 1350, `<div style="padding:96px 88px;display:flex;flex-direction:column;height:100%">
     ${top()}<div class="k" style="margin-top:auto">Hoy arranca</div>
     <h1 style="margin-top:28px">Crípticos en español, <em>gratis y sin límite</em></h1>
-    <p style="margin-top:36px">Cada pista esconde una palabra. Uno nuevo cada día a las 9 y la solución a las 21.</p>
+    <p style="margin-top:36px">Cada pista esconde una palabra. Uno nuevo cada día y la solución a las 00:00 UTC.</p>
     <div style="margin-top:56px">${tiles('JUGA', { fill: true })}</div>
     <div style="margin-top:56px">${foot('@playcripticos')}</div></div>`),
   weekend: (r) => page(1080, 1350, `<div style="padding:96px 88px;display:flex;flex-direction:column;height:100%">

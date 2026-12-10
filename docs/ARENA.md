@@ -16,7 +16,7 @@ Máximo por críptico: 200. El tiempo lo mide el servidor desde que entrega el c
 
 - Se arma solo el lunes (UTC) la primera vez que alguien entra: 7 crípticos generales en español, dificultades 2, 2, 3, 3, 3, 4, 4, prefiriendo los escritos por el equipo o ya auditados.
 - **Inscripción obligatoria** con cuenta, gratis. Al inscribirse, el nombre público (o el usuario) y los puntos aparecen en el ranking público del torneo (`/es/torneos/<slug>`).
-- Cada día se abre una ronda a las 00:00 UTC (21 h de Argentina). Se puede jugar ese día y el siguiente, sin pasar del domingo. Así la gente vuelve cada día.
+- Cada día se abre una ronda a las 00:00 UTC, la misma hora en todos los países. Se puede jugar ese día y el siguiente, sin pasar del domingo. Así la gente vuelve cada día.
 - Ranking: más puntos; si empatan, menos tiempo total en los resueltos; si siguen empatados, quien se inscribió antes.
 - La portada del hub muestra el podio de la semana anterior.
 

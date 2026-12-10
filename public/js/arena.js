@@ -109,7 +109,7 @@
     const st = { live: 'En juego', upcoming: 'Empieza pronto', finished: 'Terminado', cancelled: 'Cancelado' }[tv.state];
     box.append(el('p', { class: 'eyebrow', text: st + ' · ' + ddmm(tv.starts_on) + ' al ' + ddmm(tv.ends_on) + ' · ' + tv.standings.players + (tv.standings.players === 1 ? ' inscripto' : ' inscriptos') }),
       el('h2', { id: 'tour-t', text: tv.title }),
-      el('p', { class: 'muted', text: 'Un críptico nuevo por día. Cada ronda se abre a las 00:00 UTC (21 h de Argentina) y se puede jugar ese día y el siguiente. Gana quien más puntos sume; si empatan, quien resolvió más rápido.' }));
+      el('p', { class: 'muted', text: 'Un críptico nuevo por día. Cada ronda se abre a las 00:00 UTC y se puede jugar ese día y el siguiente. Gana quien más puntos sume; si empatan, quien resolvió más rápido.' }));
     const reload = () => main();
     if (!me) {
       box.append(el('div', { class: 'notice info' }, el('p', { text: 'Para jugar el torneo necesitás una cuenta. Es gratis y tarda un minuto.' }),

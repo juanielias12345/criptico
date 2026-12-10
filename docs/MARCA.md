@@ -28,7 +28,7 @@ Manual de marca de Play Crípticos, el sitio de crípticos en español (playcrip
 | ¡No te lo pierdas! | Hoy hay uno nuevo. |
 | Juego de criptogramas | Crípticos |
 | Usuario | Quien juega, vos |
-| Respuesta: AMOR | La solución sale a las 21 |
+| Respuesta: AMOR | La solución sale a las 00:00 UTC |
 | Es fácil | Tiene una trampa linda |
 
 ## 3. Logo

@@ -555,7 +555,15 @@ const PLUS_POLAR_REVISIONS = {
     `| ${POLAR} | Cobro del plan Plus como vendedor registrado (impuestos y comprobantes) | Datos de pago, facturación y de la suscripción; nosotros solo recibimos el identificador, el plan y el estado de la suscripción | Estados Unidos y otros | Responsable independiente; política de privacidad de Polar |`),
 };
 
-// Revisiones en orden: cada una se arma sobre la versión anterior del mismo documento.
-const REVISION_SETS = [[ORIGIN_NOTE, REVISIONS], [ADS_NOTE, ADS_REVISIONS], [PREMIUM_NOTE, PREMIUM_REVISIONS], [PLUS_LS_NOTE, PLUS_LS_REVISIONS], [PLUS_POLAR_NOTE, PLUS_POLAR_REVISIONS]];
+// Revisión del 10/12/2026: la hora de la solución del críptico del día se dice en UTC, igual para
+// todos los países (la marca no nombra un país en particular).
+const HORA_UTC_NOTE = 'hora-utc-2026-12-10';
+const HORA_UTC_REVISIONS = {
+  community: (t) => swap(t, 'antes de las 21 h (hora de Buenos Aires).', 'antes de las 00:00 UTC.'),
+};
 
-module.exports = { NOTE, ORIGIN_NOTE, ADS_NOTE, PREMIUM_NOTE, PLUS_LS_NOTE, PLUS_POLAR_NOTE, REVISIONS, ADS_REVISIONS, PREMIUM_REVISIONS, PLUS_LS_REVISIONS, PLUS_POLAR_REVISIONS, REVISION_SETS, OWNER, PUBLIC, DOCS, ownerReady, fill };
+// Revisiones en orden: cada una se arma sobre la versión anterior del mismo documento.
+const REVISION_SETS = [[ORIGIN_NOTE, REVISIONS], [ADS_NOTE, ADS_REVISIONS], [PREMIUM_NOTE, PREMIUM_REVISIONS], [PLUS_LS_NOTE, PLUS_LS_REVISIONS], [PLUS_POLAR_NOTE, PLUS_POLAR_REVISIONS],
+  [HORA_UTC_NOTE, HORA_UTC_REVISIONS]];
+
+module.exports = { NOTE, ORIGIN_NOTE, ADS_NOTE, PREMIUM_NOTE, PLUS_LS_NOTE, PLUS_POLAR_NOTE, HORA_UTC_NOTE, REVISIONS, ADS_REVISIONS, PREMIUM_REVISIONS, PLUS_LS_REVISIONS, PLUS_POLAR_REVISIONS, HORA_UTC_REVISIONS, REVISION_SETS, OWNER, PUBLIC, DOCS, ownerReady, fill };
