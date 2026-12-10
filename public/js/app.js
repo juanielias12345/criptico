@@ -400,6 +400,15 @@
           el('div', {}, el('b', { text: String(st.streak) }), el('span', { text: t('s_streak') }))));
     }
 
+    // Plus a la vista en /jugar: un recuadro en la columna para quien todavía no es Plus.
+    function plusBlock() {
+      if (kind !== 'play' || L !== 'es' || isPlusMe()) return null;
+      return el('section', { class: 'rail-block rail-plus', id: 'rail-plus', 'aria-label': 'Plus' },
+        el('h2', {}, el('span', {}, el('span', { class: 'plus-badge', text: 'Plus' }))),
+        el('p', { class: 'small', text: '10 crípticos difíciles nuevos por día, sin anuncios y tu racha protegida.' }),
+        el('a', { class: 'btn small', href: route('plus'), id: 'rail-plus-cta', text: 'Conocer Plus', onclick: () => uiEvent('plus_rail_click') }));
+    }
+
     function stopTimer() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
 
     async function start() {
@@ -728,7 +737,7 @@
     async function render(typed, { keepFocus } = {}) {
       await authReady;
       const m = await meta();
-      const rail = el('aside', { class: 'rail', 'aria-label': t('tools_more') }, await modeBlock(), await languageBlock(), kind === 'play' ? sessionBlock() : null);
+      const rail = el('aside', { class: 'rail', 'aria-label': t('tools_more') }, await modeBlock(), await languageBlock(), kind === 'play' ? sessionBlock() : null, plusBlock());
       if (!st.clue && st.notice && st.notice.kind === 'free_limit') {
         root.replaceChildren(el('div', { class: 'sheet' }, freeLimitWall(st.notice)), rail);
         return;
@@ -1057,6 +1066,13 @@
 
   // ── Prueba gratis de Plus: aviso cuando termina pronto o ya terminó (docs/PLUS.md) ──
   // Barra fina arriba del contenido, una vez por sesión de la pestaña; «×» la calla un día.
+  // Franja de Plus en el inicio: se cuenta el toque y no se le muestra a quien ya es Plus.
+  const band = document.getElementById('plus-band');
+  if (band) {
+    const cta = document.getElementById('plus-band-cta');
+    if (cta) cta.addEventListener('click', () => uiEvent('plus_band_click'));
+    authReady.then(() => { if (isPlusMe()) band.remove(); });
+  }
   authReady.then(() => {
     if (!me || !me.plus_trial_at || !me.plus_until || BOOT.page === 'plus') return;
     const end = Date.parse(me.plus_until);

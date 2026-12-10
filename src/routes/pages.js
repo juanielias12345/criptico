@@ -25,9 +25,38 @@ const { legalHtml, legalTitle } = require('../views/legal-md');
 const LEGAL = require('../db/legal-global');
 const { indicators: ES_INDICATORS } = require('../lib/lang/es');
 const ADS = require('../services/ads');
-const { isPlus } = require('../services/plus');
+const { isPlus, founderOffer } = require('../services/plus');
 const STATS = require('../services/catalog-stats');
 const { getSetting } = require('../services/settings');
+
+// Oferta Fundador para el encabezado y el inicio: la misma para todos, así que se guarda un minuto.
+let founderCache = { at: 0, value: null };
+async function founderNow(db, config) {
+  if (Date.now() - founderCache.at < 60000 && founderCache.value) return founderCache.value;
+  let value = { available: false };
+  try { value = await founderOffer(db, config); } catch (e) { /* sin oferta si falla */ }
+  founderCache = { at: Date.now(), value };
+  return value;
+}
+const fmtDayEs = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+// Franja de Plus en el inicio (solo español): la oferta Fundador mientras esté abierta, si no, Plus en general.
+function plusBand(lang, P, founder) {
+  if (lang !== 'es') return '';
+  if (founder && founder.available) {
+    return `<section class="plus-band" id="plus-band" aria-label="Plus">
+  <div><p class="eyebrow"><span class="plus-badge">Plus</span> Oferta Fundador · quedan ${founder.left} de ${founder.slots} lugares</p>
+    <h2>Plus para siempre con un solo pago de ${esc(founder.price)}</h2>
+    <p>10 crípticos difíciles nuevos por día, sin anuncios y tu racha protegida. Sin renovaciones. Solo hasta el ${esc(fmtDayEs(founder.until))}.</p></div>
+  <a class="btn primary" href="${P('plus')}#plus-plans" id="plus-band-cta">Quiero ser Fundador <span class="arrow" aria-hidden="true">→</span></a>
+</section>`;
+  }
+  return `<section class="plus-band" id="plus-band" aria-label="Plus">
+  <div><p class="eyebrow"><span class="plus-badge">Plus</span></p>
+    <h2>Más crípticos difíciles, sin anuncios</h2>
+    <p>Con Plus tenés 10 crípticos difíciles nuevos por día, tu racha protegida y tu nivel contra la comunidad. Desde USD 1 por mes en el plan anual.</p></div>
+  <a class="btn primary" href="${P('plus')}" id="plus-band-cta">Conocer Plus <span class="arrow" aria-hidden="true">→</span></a>
+</section>`;
+}
 
 const a = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -345,7 +374,10 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
         res.setHeader('Content-Security-Policy', ADS.adsCsp(ads.nonce));
         res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
       }
-      res.send(layout({ lang, config: req.app.locals.config, ...opts, ads }));
+      // El encabezado usa el último valor guardado y lo refresca aparte, para no demorar ninguna página.
+      if (lang === 'es') founderNow(req.app.locals.db, req.app.locals.config).catch(() => {});
+      const founderOpen = lang === 'es' && !!(founderCache.value && founderCache.value.available);
+      res.send(layout({ lang, config: req.app.locals.config, ...opts, ads, founderOpen }));
     };
     const ex = CONTENT.EXAMPLES[lang];
 
@@ -356,6 +388,7 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
       const total = totals.reduce((s, x) => s + x.n, 0);
       const variants = (await db.get('SELECT COUNT(*) AS n FROM language_variants v JOIN languages l ON l.code = v.language_code AND l.enabled = 1 WHERE v.enabled = 1')).n;
       const mechCounts = await STATS.mechanismCounts(db, lang);
+      const founder = await founderNow(db, req.app.locals.config);
       const mechs = MECHS.filter((m) => mechCounts[m]);
       const sp = ex.specimen;
       const order = [...sp.to];
@@ -399,6 +432,8 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
     <div class="shuffle${sp.from.length > 5 ? ' long' : ''}" role="img" aria-label="${esc(sp.from)} → ${esc(sp.to)}">${tiles.join('')}</div>
   </figure>
 </section>
+
+${plusBand(lang, P, founder)}
 
 <section class="section" aria-labelledby="how-t">
   <div class="section-head"><div><p class="eyebrow">01</p><h2 id="how-t">${esc(t(lang, 'home_how'))}</h2></div><p class="lead">${esc(t(lang, 'home_how_lead'))}</p></div>
