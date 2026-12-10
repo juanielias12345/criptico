@@ -481,6 +481,14 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
       }
       render(req, res, {
         page: 'daily', path: P('daily'), alternates: altFor('daily'), title: t(lang, 'daily_title'), ...seo(lang, 'daily'),
+        jsonLd: lang === 'es' ? { '@context': 'https://schema.org', '@graph': [
+          { '@type': 'FAQPage', mainEntity: [
+            ['¿Qué es el críptico del día?', 'Es una pista de crucigrama críptico nueva cada día, la misma para todos los jugadores. Se juega gratis y sin registro en Play Crípticos, con ayudas progresivas y la explicación completa de la solución.'],
+            ['¿A qué hora cambia el críptico del día?', 'El críptico del día se renueva todos los días a las 00:00 UTC.'],
+            ['¿Puedo jugar crípticos de días anteriores?', 'Sí. El calendario del críptico del día enlaza cada pista anterior, y en el modo infinito hay crípticos ilimitados por nivel de dificultad.'],
+          ].map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) },
+          breadcrumbs(req.app.locals.config.siteUrl, [[t(lang, 'nav_daily'), P('daily')]]),
+        ] } : undefined,
         body: `<header class="daily-head">
   <div class="daily-date" aria-hidden="true"><span class="m">${esc(td.toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }).replace('.', ''))}</span><span class="d">${td.getUTCDate()}</span><span class="w">${esc(td.toLocaleDateString(loc, { weekday: 'long', timeZone: 'UTC' }))}</span></div>
   <div><p class="eyebrow">${esc(t(lang, 'daily_title'))}</p><h1>${lang === 'es' ? 'Críptico del día: ' : ''}${esc(td.toLocaleDateString(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }))}</h1>
