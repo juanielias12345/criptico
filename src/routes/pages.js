@@ -13,12 +13,21 @@ const GUIDE = require('../views/guide');
 const FAQ = require('../views/faq');
 const ARTICLES = require('../views/articles');
 const ABOUT = require('../views/about');
+
+// Artículo editorial relacionado a cada mecanismo (para enlazar desde la página de críptico).
+const MECH_ARTICLE = {
+  anagram: 'el-anagrama-en-cripticos',
+  hidden: 'palabra-oculta-en-cripticos',
+  charade: 'charada-y-combinaciones-en-cripticos',
+  combination: 'charada-y-combinaciones-en-cripticos',
+};
 const { legalHtml, legalTitle } = require('../views/legal-md');
 const LEGAL = require('../db/legal-global');
 const { indicators: ES_INDICATORS } = require('../lib/lang/es');
 const ADS = require('../services/ads');
 const { isPlus } = require('../services/plus');
 const STATS = require('../services/catalog-stats');
+const { getSetting } = require('../services/settings');
 
 const a = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -115,6 +124,22 @@ ${legalHtml(v.body)}</article>`;
 
 const skeleton = '<div class="sheet"><div class="skeleton" aria-hidden="true"><i class="mid"></i><i class="big"></i><i class="big"></i><i class="tiles"></i></div></div>';
 
+// Caché de la CDN de Vercel para visitantes sin cookies (buscadores, bots de IA y quien llega
+// por primera vez): la CDN responde sin invocar la función ni leer Turso. Solo para páginas
+// iguales para todos; nunca se guarda una respuesta pedida con sesión o con jugador, así que
+// la copia guardada es siempre la anónima. A quien es Plus y recibe la copia con anuncios,
+// public/js/ads.js no se los carga (cookie «cp», ver /api/auth/me).
+const CDN_TTL = {
+  clue: 86400, guide: 86400, help: 86400, faq: 86400, articles: 86400, article: 86400, legal: 86400,
+  home: 600, daily: 600, play: 600,
+};
+function cachePublic(req, res, opts) {
+  const ttl = CDN_TTL[opts.page];
+  const c = req.cookies || {};
+  if (!ttl || req.method !== 'GET' || req.session || c.sid || c.pid || opts.status) return;
+  res.set('Cache-Control', `public, max-age=0, s-maxage=${ttl}, stale-while-revalidate=${ttl * 7}`);
+}
+
 module.exports = function pages() {
   const r = express.Router();
 
@@ -148,7 +173,9 @@ module.exports = function pages() {
   // Archivos iguales para todos (robots, llms, ads.txt, sitemaps): la CDN de Vercel los sirve
   // una hora sin invocar la función ni leer la base, aunque los bots los pidan seguido.
   r.use(/^\/(robots\.txt|llms\.txt|ads\.txt|sitemap[\w-]*\.xml)$/, (req, res, next) => {
-    res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
+    res.set('Cache-Control', /^\/sitemap/.test(req.originalUrl)
+      ? 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
+      : 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
     next();
   });
 
@@ -284,9 +311,9 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
   // Títulos y descripciones para buscadores: apuntan a «crípticos», «crucigrama críptico» y «críptico del día».
   const SEO = {
     es: {
-      home: ['Crípticos en español: jugá gratis y sin límite | Play Crípticos', 'Resolvé crípticos (pistas de crucigrama críptico) en español, gratis y sin límite: ayudas progresivas, explicación paso a paso y un críptico del día. Con variantes regionales de todo el mundo hispanohablante.'],
-      play: ['Jugar crípticos online gratis | Play Crípticos', 'Crípticos en español para jugar online, sin registro y sin límite. Elegí la dificultad, pedí pistas y mirá la explicación de cada solución.'],
-      daily: ['Críptico del día: el desafío diario | Play Crípticos', 'Un críptico nuevo cada día, el mismo para todos. Resolvelo, compartí tu resultado y repasá los días anteriores.'],
+      home: ['Críptico en español: juego gratis, sin límite y críptico del día | Play Crípticos', 'Jugá al críptico en español: críptico del día y crípticos infinitos y gratis, con ayudas progresivas y explicación paso a paso de cada solución. Sin registro, para todo el mundo hispanohablante.'],
+      play: ['Juego de crípticos infinito: jugar online gratis | Play Crípticos', 'Juego de crípticos infinitos en español para jugar online, sin registro y sin límite. Elegí la dificultad, pedí pistas y mirá la explicación de cada solución.'],
+      daily: ['Críptico del día de hoy: crucigrama críptico diario gratis | Play Crípticos', 'El críptico del día: una pista de crucigrama críptico nueva cada día, gratis y la misma para todos. Resolvelo hoy, compartí tu resultado y jugá los crípticos diarios anteriores.'],
       archive: ['Archivo de crípticos en español | Play Crípticos', 'Todos los crípticos publicados, con filtros por dificultad, tema y mecanismo: anagramas, palabras ocultas, iniciales y más.'],
       help: ['Qué es un críptico y cómo resolverlo, con ejemplos | Play Crípticos', 'Guía paso a paso para aprender a resolver crípticos: la definición, el juego de letras y los mecanismos más comunes, con ejemplos para practicar.'],
     },
@@ -310,6 +337,7 @@ ${ARTICLES.es.items.map((x) => `- [${x.title}](${u('articles', '/' + x.slug)}): 
     const P = (route) => `/${lang}${R[route] ? '/' + R[route] : ''}`;
     // Las páginas con anuncios llevan su propia política de seguridad, con nonce (ver services/ads.js).
     const render = (req, res, opts) => {
+      cachePublic(req, res, opts);
       let ads = null;
       // Nunca en páginas que se le ocultan a Google (noindex): AdSense las revisa igual y cuentan como poco contenido.
       if (res.locals.adsOn && ADS.AD_PAGES.has(opts.page) && !opts.noindex) {
@@ -455,7 +483,7 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
         page: 'daily', path: P('daily'), alternates: altFor('daily'), title: t(lang, 'daily_title'), ...seo(lang, 'daily'),
         body: `<header class="daily-head">
   <div class="daily-date" aria-hidden="true"><span class="m">${esc(td.toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }).replace('.', ''))}</span><span class="d">${td.getUTCDate()}</span><span class="w">${esc(td.toLocaleDateString(loc, { weekday: 'long', timeZone: 'UTC' }))}</span></div>
-  <div><p class="eyebrow">${esc(t(lang, 'daily_title'))}</p><h1>${esc(td.toLocaleDateString(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }))}</h1>
+  <div><p class="eyebrow">${esc(t(lang, 'daily_title'))}</p><h1>${lang === 'es' ? 'Críptico del día: ' : ''}${esc(td.toLocaleDateString(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }))}</h1>
   <p class="lead">${esc(t(lang, 'daily_lead'))} <span class="muted small">${esc(t(lang, 'daily_rules'))}</span></p></div>
 </header>
 <section class="game" id="game">${skeleton}</section>
@@ -467,7 +495,16 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
     </div></div>
   <ul class="cal-grid">${dows.map((w) => `<li class="dow" aria-hidden="true">${esc(w)}</li>`).join('')}${cells.join('')}</ul>
   <p class="cal-legend"><span><i></i>${esc(t(lang, 'cal_available'))}</span>${rows.length ? '' : `<span>${esc(t(lang, 'cal_none'))}</span>`}</p>
-</section>`,
+</section>
+${lang === 'es' ? `<section class="prose daily-about"><h2>Qué es el críptico del día</h2>
+<p>El <strong>críptico del día</strong> es una pista de crucigrama críptico nueva cada jornada, la misma para todos los que juegan. Se renueva a las 00:00 UTC, se juega gratis y sin registro, y tiene ayudas progresivas y la explicación completa de la solución.</p>
+<p>Un críptico es una pista que se lee de dos maneras al mismo tiempo: una superficie que parece hablar de una cosa, y unas instrucciones ocultas que llevan a una palabra. Cuando el mecanismo da la misma respuesta que la definición, el críptico está resuelto. Esa doble lectura es lo que lo hace distinto de un crucigrama común.</p>
+<h3>Cómo funciona</h3>
+<p>Cada día a las 00:00 UTC aparece una pista nueva. Es la misma para todos los jugadores del mundo que tengan el español configurado, lo que permite comparar resultados y hablar de la pista sin spoilear a nadie. Las ayudas son progresivas: la primera marca cuál parte de la pista es la definición; la segunda da la primera letra de la respuesta.</p>
+<p>Debajo del críptico del día encontrás el <strong>calendario mensual</strong>: un casillero por cada día con tu resultado. Los crípticos de días anteriores se pueden seguir resolviendo aunque no sumen a la racha del día.</p>
+<h3>Mecanismos más frecuentes</h3>
+<p>El críptico del día puede usar cualquier mecanismo: anagramas (las letras de una palabra se reordenan), palabras ocultas (la respuesta está escrita dentro de otras palabras), inversiones (se lee al revés), charadas (se arma sumando piezas) o letras cambiadas. Si un mecanismo te resulta nuevo, la <a href="${P('help')}">guía para resolver crípticos</a> tiene una lección con ejemplos para cada uno.</p>
+<p>¿Querés más después del críptico del día? En <a href="${P('play')}">el modo infinito</a> tenés crípticos ilimitados por nivel de dificultad, y si recién empezás, el artículo <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}`,
       });
     }));
 
@@ -546,17 +583,26 @@ ${lang === 'es' ? `<section class="section play-about" aria-labelledby="play-abo
       const c = await db.get("SELECT * FROM clues WHERE slug = ? AND status = 'published' AND language_code IN (SELECT code FROM languages WHERE enabled = 1)", [req.params.slug]);
       if (!c) return next();
       const pub = publicClue(c);
+      // Si fue críptico del día (solo fechas ya pasadas o de hoy), la página lleva esa fecha en el título.
+      const dayRow = await db.get('SELECT MIN(date) AS d FROM daily_challenges WHERE clue_id = ? AND date <= ?', [c.id, today()]);
+      const dayLabel = dayRow && dayRow.d ? new Date(dayRow.d + 'T00:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
       const canonicalLang = UI_LANGS.includes(c.language_code) ? c.language_code : lang;
       const source = c.source_id ? await db.get('SELECT name, url FROM sources WHERE id = ?', [c.source_id]) : null;
       // Enlaces internos: crípticos del mismo mecanismo, para que buscadores y jugadores sigan navegando.
-      const related = await db.all("SELECT * FROM clues WHERE status = 'published' AND language_code = ? AND mechanism = ? AND id <> ? ORDER BY (id > ?) DESC, id LIMIT 6",
-        [c.language_code, c.mechanism, c.id, c.id]);
+      // Los seis siguientes por id (y, al final del catálogo, los primeros): con idx_clues_mech
+      // se leen solo esas filas. Antes un ORDER BY con expresión leía el idioma entero.
+      const REL = "SELECT * FROM clues WHERE status = 'published' AND language_code = ? AND mechanism = ? AND id";
+      let related = await db.all(`${REL} > ? ORDER BY id LIMIT 6`, [c.language_code, c.mechanism, c.id]);
+      if (related.length < 6) related = related.concat(await db.all(`${REL} < ? ORDER BY id LIMIT ?`, [c.language_code, c.mechanism, c.id, 6 - related.length]));
       const cats = related.length ? await db.all('SELECT * FROM categories WHERE enabled = 1') : [];
       const G = GUIDE[lang] && GUIDE[lang].mechs[pub.mechanism];
       const crumbs = [[t(lang, 'archive_title'), P('archive')], [t(lang, 'mech_' + pub.mechanism), G ? href(lang, 'guide', '/' + G.slug) : P('archive')], [pub.clue, href(canonicalLang, 'clue', '/' + c.slug)]];
       render(req, res, {
         page: 'clue', path: href(canonicalLang, 'clue', '/' + c.slug), title: pub.clue, noindex: !isIndexable(c),
-        description: `${t(lang, 'mech_' + pub.mechanism)} · ${t(lang, 'diff_' + pub.difficulty)} — ${pub.clue}`,
+        ...(dayLabel && lang === 'es' ? { seoTitle: `Críptico del día ${dayLabel}: ${pub.clue} | Play Crípticos` } : {}),
+        description: lang === 'es'
+          ? `${dayLabel ? `Críptico del día del ${dayLabel}. ` : ''}Críptico: «${pub.clue}». ${t(lang, 'mech_' + pub.mechanism)}, nivel ${t(lang, 'diff_' + pub.difficulty).toLowerCase()}. Resolvelo gratis en Play Crípticos, con pistas progresivas y la explicación paso a paso.`
+          : `${t(lang, 'mech_' + pub.mechanism)} · ${t(lang, 'diff_' + pub.difficulty)} — ${pub.clue}`,
         alternates: { [canonicalLang]: href(canonicalLang, 'clue', '/' + c.slug) },
         boot: { slug: c.slug, clueLang: c.language_code, clueVariant: c.variant_code },
         jsonLd: { '@context': 'https://schema.org', '@graph': [
@@ -569,7 +615,9 @@ ${source ? `<p class="attribution">${esc(t(lang, 'source'))}: <a href="${esc(c.s
 ${pub.author && c.origin === 'community' ? `<p class="attribution">${esc(t(lang, 'by'))} ${esc(pub.author)}</p>` : ''}
 ${G ? `<section class="section about-mech" aria-labelledby="mech-h"><h2 id="mech-h">${esc(t(lang, 'mech_' + pub.mechanism))}</h2><p>${esc(t(lang, 'mechhelp_' + pub.mechanism))} <a href="${href(lang, 'guide', '/' + G.slug)}">${esc(GUIDE[lang].guide_link)}</a></p>
 ${G.intro ? `<p>${esc(G.intro[G.intro.length - 1])}</p>` : ''}
-${G.example && G.example.answer !== String(c.answer || '').toUpperCase() ? `<h3>${esc(GUIDE[lang].example_t)}</h3>${tryWidget(G.example, lang)}` : ''}</section>` : ''}
+${G.example && G.example.answer !== String(c.answer || '').toUpperCase() ? `<h3>${esc(GUIDE[lang].example_t)}</h3>${tryWidget(G.example, lang)}` : ''}
+${lang === 'es' && MECH_ARTICLE[pub.mechanism] ? `<p><a href="${P('articles')}/${MECH_ARTICLE[pub.mechanism]}">→ Leer artículo completo sobre ${esc(t(lang, 'mech_' + pub.mechanism).toLowerCase())}</a></p>` : ''}</section>` : ''}
+${lang === 'es' ? `<section class="section prose" aria-labelledby="how-h"><h2 id="how-h">Cómo resolver este críptico</h2><p>Este críptico es de tipo <strong>${esc(t(lang, 'mech_' + pub.mechanism))}</strong>, nivel ${esc(t(lang, 'diff_' + pub.difficulty).toLowerCase())}. Para resolverlo, buscá primero la parte de la pista que funciona como definición (está al principio o al final de la frase) y luego identificá el indicador del mecanismo. El número entre paréntesis indica cuántas letras tiene la respuesta.</p><p>Si te trabás, el juego tiene ayudas progresivas: la primera te marca la definición, la segunda te da la letra inicial. La explicación completa aparece después de resolver o de pedir la solución.</p><p>¿Recién empezás con los crípticos? El artículo <a href="${P('articles')}/cripticos-para-principiantes">crípticos para principiantes</a> explica todo desde cero, y <a href="${P('articles')}/como-resolver-tu-primer-criptico">cómo resolver tu primer críptico</a> te lleva paso a paso.</p></section>` : ''}
 ${related.length ? `<section class="section" aria-labelledby="rel-h"><h2 id="rel-h">${esc(GUIDE[lang] ? GUIDE[lang].related_t : t(lang, 'try_more'))}</h2><ul class="clue-list">${related.map((x) => clueRow(x, lang, cats)).join('')}</ul></section>` : ''}`,
       });
     }));
@@ -870,39 +918,64 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
     }));
 
     // ── Plus: plan pago (mensual o anual). Sin anuncios en esta página. Ver docs/PLUS.md. ──
-    r.get(P('plus'), (req, res) => {
+    r.get(P('plus'), async (req, res, next) => { try {
       const PLUS = require('../services/plus');
       const isPlus = PLUS.isPlus(req.user);
+      // Prueba gratis: sin Plus se juega el primero de la tanda del día (growth.plus_taste).
+      const taste = !isPlus && await getSetting(req.app.locals.db, 'growth.plus_taste');
       const m = PLUS.PLANS.monthly; const y = PLUS.PLANS.yearly;
+      // Prueba gratis sin tarjeta (growth.plus_trial_days): la página la ofrece primero. El estado exacto
+      // (si la cuenta ya la usó o tiene una suscripción) lo completa /js/plus.js con /api/billing/plus.
+      const trialDays = isPlus ? 0 : await PLUS.trialDays(req.app.locals.db);
+      const inTrial = isPlus && !!req.user.plus_trial_at;
+      const trialUsed = !isPlus && !!(req.user && req.user.plus_trial_at);
       const perks = [
-        ['Sin anuncios', 'Jugá sin publicidad en todo el sitio, en cualquier dispositivo donde entres con tu cuenta.'],
-        ['10 crípticos Plus por día', 'Una tanda nueva de 10 crípticos exclusivos cada día, de los difíciles (dificultad 4 y 5), solo para Plus.'],
-        ['Tu nivel contra la comunidad', 'Compará tus aciertos, tiempos y pistas con los de todos los jugadores, por dificultad.'],
+        ['10 crípticos difíciles nuevos cada día', 'Una tanda exclusiva de 10 crípticos de dificultad 4 y 5 por día, para cuando el gratis ya te queda corto. Más de 3.600 por año.'],
+        ['Tu nivel contra la comunidad', 'Mirá tus aciertos, tiempos y pistas al lado de los de todos los jugadores, por dificultad, y fijate dónde mejorar.'],
+        ['Cero anuncios', 'Jugá sin publicidad en todo el sitio, en cualquier dispositivo donde entres con tu cuenta.'],
+        ['Hacés crecer los crípticos en español', 'Play Crípticos es un proyecto independiente, sin inversores. Cada suscripción paga crípticos nuevos y revisados a mano.'],
         ['Insignia y avatares Plus', 'La insignia Plus en tu perfil y en los rankings, y avatares exclusivos.'],
       ];
+      const trialCta = trialDays ? (req.user
+        ? `<button class="btn primary big" type="button" id="plus-trial-start" data-days="${trialDays}">Probá Plus ${trialDays} días gratis</button>`
+        : `<a class="btn primary big" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_trial">Creá tu cuenta y probá ${trialDays} días gratis</a>`)
+        + `<p class="small muted">Sin tarjeta y sin nada que cancelar: a los ${trialDays} días volvés solo al plan gratis.</p><p class="field-error" role="alert" id="plus-trial-error"></p>` : '';
+      const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : 'Más desafío, cero anuncios.';
+      const lead = isPlus
+        ? (inTrial ? `Tenés Plus gratis hasta el ${new Date(req.user.plus_until).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. Jugá tus 10 crípticos difíciles de hoy y mirá cómo te va contra la comunidad. Si te gusta, seguí desde USD 1 por mes.`
+          : '¡Gracias por apoyar Play Crípticos! Acá tenés tus 10 crípticos Plus de hoy y cómo te va contra la comunidad.')
+        : trialUsed ? 'Los 10 crípticos difíciles de cada día te esperan. Seguí con Plus desde USD 1 por mes (plan anual): menos que un café.'
+        : 'Jugar sigue siendo gratis. Plus es para quienes quieren más: 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios.';
       res.set('Cache-Control', 'no-store');
       render(req, res, {
         page: 'plus', path: P('plus'), title: 'Play Crípticos Plus',
-        description: `Play Crípticos Plus: sin anuncios, 10 crípticos exclusivos por día y estadísticas contra la comunidad. ${m.price} por mes o ${y.price} por año.`,
+        description: `Play Crípticos Plus: 10 crípticos difíciles exclusivos por día, estadísticas contra la comunidad y sin anuncios. Probalo gratis; después ${m.price} por mes o ${y.price} por año.`,
         scripts: ['/js/plus.js'],
         body: `<header class="page-head plus-head"><p class="eyebrow"><span class="plus-badge">Plus</span></p>
-<h1>${isPlus ? 'Tu Plus' : 'Más crípticos, cero anuncios.'}</h1>
-<p class="lead">${isPlus ? '¡Gracias por apoyar Play Crípticos! Acá tenés tus 10 crípticos Plus de hoy y cómo te va contra la comunidad.' : 'Jugar sigue siendo gratis. Con Plus jugás sin publicidad, sumás 10 crípticos exclusivos por día y ves cómo te va contra todos.'}</p></header>
+<h1>${esc(h1)}</h1>
+<p class="lead">${esc(lead)}</p>
+${trialCta ? `<div class="plus-trial-cta" id="plus-trial">${trialCta}</div>` : ''}
+${inTrial || trialUsed ? '<p><a class="btn primary" href="#plus-plans">Ver planes</a></p>' : ''}</header>
 ${isPlus ? `<section class="plus-daily"><h2>Crípticos Plus del día</h2><section class="game" id="game">${skeleton}</section></section>
 <section class="plus-compare" id="plus-compare" aria-live="polite"></section>` : ''}
-<section class="plus-perks" aria-label="Qué incluye"><ul>${perks.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
+${taste ? `<section class="plus-daily plus-taste" id="probar"><h2>Probá gratis el Críptico Plus de hoy</h2>
+<p class="muted">Uno de los 10 difíciles de hoy (dificultad 4 o 5), gratis para cualquier cuenta. Con Plus jugás los 10, todos los días.</p>
+${req.user ? `<section class="game" id="game">${skeleton}</section>` : `<p><a class="btn primary" href="${esc(href(lang, 'account'))}?next=${encodeURIComponent(P('plus'))}&amp;via=plus_taste">Creá tu cuenta gratis y probalo</a></p>`}</section>` : ''}
+<section class="plus-perks" aria-label="Qué incluye"><h2>Qué incluye Plus</h2><ul>${perks.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ul></section>
 <section class="plus-plans" id="plus-plans" aria-label="Planes">
+  <article class="plan best" data-plan="yearly"><p class="tag-best">El más elegido · ahorrás 33%</p><h3>Anual</h3><p class="price"><b>USD 1</b> / mes</p><p class="muted small">Un solo pago de ${esc(y.price)} por año: pagás 8 meses y tenés 12. Menos de 3 centavos por día.</p><div class="plan-cta"></div></article>
   <article class="plan" data-plan="monthly"><h3>Mensual</h3><p class="price"><b>${esc(m.price)}</b> / ${esc(m.per)}</p><p class="muted small">Cancelás cuando quieras.</p><div class="plan-cta"></div></article>
-  <article class="plan best" data-plan="yearly"><p class="tag-best">Ahorrás 33%</p><h3>Anual</h3><p class="price"><b>${esc(y.price)}</b> / ${esc(y.per)}</p><p class="muted small">${esc(y.note)}: pagás 8 meses y tenés 12.</p><div class="plan-cta"></div></article>
 </section>
+${isPlus ? '' : `<p class="plus-guarantee"><b>Garantía de 10 días:</b> si no te convence, escribinos y te devolvemos el pago completo. Cancelás cuando quieras, sin vueltas.</p>`}
 <section class="plus-faq"><h2>Preguntas frecuentes</h2>
-<details><summary>¿Cómo pago?</summary><p>Con tarjeta de crédito o débito, o con PayPal, a través de Lemon Squeezy, que procesa el pago e incluye los impuestos de tu país. Nosotros nunca vemos tus datos de pago.</p></details>
-<details><summary>¿Puedo cancelar?</summary><p>Sí, cuando quieras, desde el enlace «Administrar o cancelar» de esta página o del correo de Lemon Squeezy. Seguís con Plus hasta el final del período que ya pagaste.</p></details>
+<details><summary>¿Cómo funciona la prueba gratis?</summary><p>Con un toque tu cuenta queda Plus durante unos días, sin tarjeta ni datos de pago. Cuando termina volvés solo al plan gratis: no hay nada que cancelar ni se cobra nada. Es una vez por cuenta.</p></details>
+<details><summary>¿Cómo pago?</summary><p>Con tarjeta de crédito o débito a través de Polar, que procesa el pago e incluye los impuestos de tu país. Nosotros nunca vemos tus datos de pago.</p></details>
+<details><summary>¿Puedo cancelar?</summary><p>Sí, cuando quieras, desde el enlace «Administrar o cancelar» de esta página o del correo de Polar. Seguís con Plus hasta el final del período que ya pagaste.</p></details>
 <details><summary>¿Y si me arrepiento?</summary><p>Si nos escribís dentro de los 10 días del primer pago, te devolvemos ese pago completo.</p></details>
 <details><summary>¿Da ventajas en torneos o duelos?</summary><p>No. Los torneos y duelos son iguales para todos: Plus no da puntos, pistas ni tiempo extra.</p></details>
 </section>`,
       });
-    });
+    } catch (e) { next(e); } });
 
     // ── Duelos y torneos ──
     const ARENA_BODY = (extra = '') => `<header class="page-head arena-head"><p class="eyebrow">${esc(t(lang, 'nav_arena'))}</p><h1>${esc(lang === 'es' ? 'Duelos y torneos' : 'Duels & tournaments')}</h1>

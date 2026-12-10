@@ -4,6 +4,7 @@
   const C = window.__cripta;
   if (!C) return;
   const { el, api, route, toast } = C;
+  const uiEvent = (kind) => { if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return; api('/api/ui-event', { method: 'POST', body: { kind }, keepalive: true }).catch(() => {}); };
   const $ = (s) => document.querySelector(s);
   const fmtDate = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
   const fmtTime = (ms) => { if (ms == null) return '—'; const s = Math.round(ms / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
@@ -33,14 +34,21 @@
     let st;
     try { st = await api('/api/billing/plus'); } catch (e) { return; }
     const me = C.getMe();
-    if (st.active) {
+    if (st.active && !(st.trial && st.trial.active)) {
       const sub = st.subscription;
       const renews = sub && ['active', 'on_trial', 'past_due'].includes(sub.status);
       box.replaceChildren(el('article', { class: 'plan mine' }, el('h3', { text: 'Tu suscripción' }),
         el('p', { text: renews ? `Plan ${sub.plan === 'yearly' ? 'anual' : 'mensual'}, activo hasta el ${fmtDate(st.until)}. Se renueva solo.`
           : sub && sub.status === 'cancelled' ? `Cancelada: seguís con Plus hasta el ${fmtDate(st.until)}.` : `Sos Plus hasta el ${fmtDate(st.until)}.` }),
-        renews ? el('p', {}, el('a', { class: 'btn', href: st.manage_url, target: '_blank', rel: 'noopener', text: 'Administrar o cancelar' })) : null));
+        sub ? el('p', {}, el('a', { class: 'btn', href: st.manage_url, target: '_blank', rel: 'noopener', text: renews ? 'Administrar o cancelar' : 'Administrar mi plan' })) : null));
       return;
+    }
+    // Prueba gratis: el estado exacto (ya usada, o con una suscripción anterior) lo dice el servidor.
+    const trialBox = $('#plus-trial');
+    if (trialBox && st.trial && !st.trial.can_start && me) trialBox.remove();
+    if (st.trial && st.trial.active && st.trial.ends) {
+      const left = Math.max(1, Math.ceil((Date.parse(st.trial.ends) - Date.now()) / 86400000));
+      box.before(el('p', { class: 'plus-guarantee', text: `Tu prueba gratis termina en ${left} ${left === 1 ? 'día' : 'días'} (${fmtDate(st.trial.ends)}). Para seguir con Plus elegí un plan: arranca hoy y no perdés nada de lo que jugaste.` }));
     }
     for (const card of box.querySelectorAll('.plan')) {
       const plan = card.dataset.plan;
@@ -50,10 +58,10 @@
       if (!me) { slot.replaceChildren(el('a', { class: 'btn primary', href: route('account') + '?next=' + encodeURIComponent(location.pathname), text: 'Creá tu cuenta y suscribite' })); continue; }
       const err = el('p', { class: 'field-error', role: 'alert' });
       const btn = el('button', { class: 'btn ' + (plan === 'yearly' ? 'primary' : 'ink'), type: 'button', text: plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual', onclick: async () => {
-        err.textContent = ''; btn.setAttribute('aria-busy', 'true');
+        err.textContent = ''; btn.setAttribute('aria-busy', 'true'); uiEvent('plus_checkout_' + plan);
         try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan } }); location.href = r.url; } catch (x) { err.textContent = errText(x); btn.removeAttribute('aria-busy'); }
       } });
-      slot.replaceChildren(btn, el('p', { class: 'small muted', text: 'Pagás con tarjeta o PayPal. Impuestos incluidos.' }), err);
+      slot.replaceChildren(btn, el('p', { class: 'small muted', text: 'Pagás con tarjeta. Impuestos incluidos. Garantía de 10 días.' }), err);
     }
   }
 
@@ -81,5 +89,32 @@
       el('p', { class: 'small muted', text: 'Tiempo: mediana de los crípticos resueltos. Pistas: promedio por partida.' }));
   }
 
+  // Botón «Probá Plus N días gratis»: un toque, sin tarjeta.
+  async function trialButton() {
+    const btn = $('#plus-trial-start');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const err = $('#plus-trial-error');
+      if (err) err.textContent = '';
+      btn.setAttribute('aria-busy', 'true');
+      try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); location.reload(); }
+      catch (x) { if (err) err.textContent = errText(x); btn.removeAttribute('aria-busy'); }
+    });
+  }
+
+  // Recién activada la prueba (al crear la cuenta o desde la barra de regalo): bienvenida y directo al juego.
+  function welcome() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('bienvenida') !== '1') return;
+    history.replaceState(null, '', location.pathname);
+    toast('¡Listo! Tu prueba de Plus empezó. Arrancá por el primero de los 10 de hoy.');
+    const g = $('#game');
+    if (g) setTimeout(() => g.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+  }
+
+  // Vista de la página para medir el embudo (una vez por sesión del navegador).
+  try { if (!sessionStorage.getItem('pc_plus_view')) { sessionStorage.setItem('pc_plus_view', '1'); uiEvent('plus_page_view'); } } catch (e) { /* sin almacenamiento */ }
+  trialButton();
+  welcome();
   returnFromCheckout().then(() => Promise.all([plans(), comparison()]));
 })();

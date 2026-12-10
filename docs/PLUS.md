@@ -5,40 +5,95 @@ Críptico Plus del día (dificultad 4 o más, no suma a la racha del diario), la
 comunidad (últimos 30 días, recalculada como mucho una vez por día), la insignia Plus y avatares
 exclusivos. No da ventajas en torneos ni duelos.
 
-## Cobro: Lemon Squeezy
+## Cobro: Polar
 
-Lemon Squeezy actúa como **vendedor registrado** (merchant of record): cobra con tarjeta o PayPal,
-emite los comprobantes y liquida los impuestos de cada país. Paga a la empresa por PayPal o
-transferencia bancaria. Se eligió porque PayPal Business no está disponible en Argentina.
+Polar (polar.sh) actúa como **vendedor registrado** (merchant of record): cobra con tarjeta, emite los
+comprobantes y liquida los impuestos de cada país. Paga a la cuenta conectada en Finance → Payout
+account. Reemplazó a Lemon Squeezy, que no aprobó la tienda (30/10/2026); antes PayPal Business no
+estaba disponible.
 
 Flujo:
-1. `POST /api/billing/plus/checkout {plan}` crea un checkout (`POST /v1/checkouts`) con
-   `custom.user_id` y vuelve a `/es/plus?plus=ok`.
+1. `POST /api/billing/plus/checkout {plan}` crea un checkout (`POST /v1/checkouts/`) con el producto
+   del plan, `external_customer_id` y `metadata.user_id` = id de la cuenta, y vuelve a `/es/plus?plus=ok`.
 2. La página consulta `/api/billing/plus` unos segundos mientras llega el webhook.
-3. `POST /api/billing/webhook` verifica `X-Signature` (HMAC-SHA256 del cuerpo crudo con el secreto)
-   y aplica los avisos `subscription_*`. El dueño de una suscripción queda fijado en el primer
-   aviso. `active`, `on_trial` y `past_due` dan Plus hasta `renews_at` + 3 días; `cancelled`
-   hasta `ends_at`; `expired`, `unpaid` y `paused` lo quitan. Avisos repetidos se ignoran.
+3. `POST /api/billing/webhook` verifica la firma Standard Webhooks (`webhook-id`, `webhook-timestamp`,
+   `webhook-signature`: HMAC-SHA256 de `id.timestamp.cuerpo`; acepta el secreto `whsec_…` en base64 o
+   sus bytes tal cual) y aplica los avisos `subscription.*`. El dueño de una suscripción queda fijado
+   en el primer aviso. `active`, `trialing` y `past_due` dan Plus hasta `current_period_end` + 3 días;
+   cancelada (o con `cancel_at_period_end`) hasta `ends_at`; `unpaid`, `incomplete_expired` o
+   terminada la quitan. Un mismo `webhook-id` se aplica una vez.
+4. `GET /api/billing/plus/portal` abre el portal de cliente de Polar (sesión con `external_customer_id`)
+   para administrar o cancelar.
 
 El beneficio vive en `users.plus_until`, que viaja con la sesión: no suma lecturas a Turso.
 
 ## Puesta en marcha
 
-1. Crear la cuenta en https://app.lemonsqueezy.com, la tienda «Play Crípticos» y completar la
-   verificación de identidad y los datos de cobro (PayPal o banco).
-2. Products → New product «Play Crípticos Plus», tipo suscripción, con dos variantes:
-   mensual USD 1,50 y anual USD 12. Anotar el número del producto («…» → Copy ID) y el de la tienda
-   (Settings → Stores). Las variantes mensual y anual se buscan solas por la API.
-3. Settings → API → crear una API key.
-4. Settings → Webhooks → `https://playcripticos.com/api/billing/webhook`, un secreto de firma
-   largo y los eventos `subscription_created`, `subscription_updated`, `subscription_cancelled`,
-   `subscription_resumed`, `subscription_expired`, `subscription_paused`, `subscription_unpaused`,
-   `subscription_payment_success`, `subscription_payment_failed`.
-5. En Vercel: `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_PRODUCT_ID`,
-   `LEMONSQUEEZY_WEBHOOK_SECRET`, y Redeploy (opcional: `LEMONSQUEEZY_VARIANT_MONTHLY` y
-   `LEMONSQUEEZY_VARIANT_YEARLY` para fijarlas a mano).
-6. En /admin → Legal, aprobar la revisión `plus-ls-2026-10-26` (términos, privacidad y
-   encargados). Al publicarse los términos se enciende `billing.lemonsqueezy` y aparece el botón.
+1. Crear la cuenta en https://polar.sh y la organización «Play Crípticos»; en Finance → Payout account
+   conectar el cobro y verificar la identidad.
+2. Products → dos productos de suscripción: mensual USD 1,50 (month) y anual USD 12 (year). Anotar
+   sus ids (UUID).
+3. Settings → Developers → token de organización con `checkouts:write`, `customer_sessions:write`,
+   `products:read` y `subscriptions:read`.
+4. Settings → Webhooks → `https://playcripticos.com/api/billing/webhook`, formato Raw, eventos
+   `subscription.*`. Anotar el secreto.
+5. En Vercel: `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_MONTHLY`, `POLAR_PRODUCT_YEARLY`,
+   `POLAR_WEBHOOK_SECRET` y Redeploy. Se pueden borrar las `LEMONSQUEEZY_*`.
+6. En /admin → Legal (o Actions → «Aprobar textos legales»), aprobar la revisión
+   `plus-polar-2026-11-11` (términos, privacidad y encargados). Al publicarse los términos se
+   enciende `billing.polar` y aparece el botón.
 
-Para probar, Lemon Squeezy tiene modo de prueba (Test mode) con tarjetas de prueba; las claves
-y variantes de prueba son distintas de las reales.
+Para probar sin cobrar: crear un descuento del 100% en Polar, o usar https://sandbox.polar.sh con
+`POLAR_SERVER=sandbox` (claves y productos del sandbox, distintos de los reales).
+
+## Conseguir suscriptores (sin ventajas en torneos ni duelos)
+
+- **Prueba gratis sin tarjeta** (`growth.plus_trial_days` = 7; 0 la apaga): con un toque la cuenta queda Plus
+  N días (`users.plus_trial_at`, `plus_until`). Una vez por cuenta y nunca a quien ya tuvo una suscripción.
+  Al terminar vuelve sola al plan gratis: no hay nada que cancelar ni se cobra. Se ofrece arriba de
+  /es/plus («Probá Plus 7 días gratis»), en la invitación al resolver («Activar 7 días gratis»), en la
+  tarjeta de la prueba del día y en la invitación a crear cuenta («Y de regalo: 7 días de Plus»). Sin
+  cuenta, «Creá tu cuenta y probá 7 días gratis» lleva a /es/cuenta?via=plus_trial, que activa la prueba
+  al registrarse. Durante la prueba se puede pagar (el checkout solo se bloquea con una suscripción
+  vigente). Faltando 2 días o menos, y hasta 14 días después de terminar, una barra arriba del contenido
+  avisa y lleva a los planes. API: `POST /api/billing/plus/trial`. Contadores: `plus_trial_started`,
+  `plus_trial_banner_shown` / `_click`, `plus_trial_subscribed` (compras de cuentas que la habían hecho).
+- **Cuenta nueva = prueba incluida** (`growth.plus_trial_on_signup`, encendido): el formulario de registro del sitio
+  pide `plus_trial: true` y la cuenta nace con N días de Plus (contador `plus_trial_signup`). El formulario lo dice
+  («Tu cuenta incluye 7 días de Plus gratis») y la invitación a crear cuenta lo pone en el título y el botón
+  («Crear cuenta + 7 días de Plus»). Al registrarse va a /es/plus?bienvenida=1 a jugar los 10 de hoy (salvo que
+  tenga partidas del navegador para sumar: entonces al perfil). Apagado, solo la activa quien llega con
+  `via=plus_trial`. Sin `plus_trial` (API, otros clientes) no se activa.
+- **Regalo para cuentas que nunca la probaron** (`growth.plus_gift_bar`): barra arriba del contenido, una vez por
+  sesión, «Tenés 7 días de Plus de regalo» con «Activarlos»; «×» la calla 7 días. Contadores `plus_gift_*`.
+- **Sin cuenta, al terminar el diario**: el aviso del próximo suma «¿Querés más? 7 días de Plus gratis» → crear
+  cuenta con la prueba. Contadores `plus_anon_shown` / `_click`.
+- **Durante la prueba**: al resolver en modo libre, una vez por sesión, «Tus crípticos Plus de hoy te esperan»
+  (contadores `plus_trial_nudge_*`). La prueba solo convence si se juegan los crípticos Plus.
+- **Medición liviana**: Actions → «Auditoría de embudo» con «Solo la auditoría liviana de Plus» corre
+  `scripts/audit-plus.js` (solo tablas chicas de contadores y totales; no recorre partidas).
+
+- **Prueba gratis del día** (`growth.plus_taste`): cualquier cuenta sin Plus juega gratis el primero de
+  los 10 Crípticos Plus del día, en /es/plus («Probá gratis…»). Al terminarlo ve cuántos le quedan y el
+  botón «Quiero los 10». Si después se suscribe, ese críptico ya cuenta como jugado. Sin cuenta, la
+  página invita a crear una para probarlo.
+- **Invitación al resolver** (`growth.plus_upsell`, `growth.plus_upsell_after` = 5): en el modo libre,
+  a una cuenta sin Plus que resolvió 5 en la sesión o uno difícil (4★ o más). Una vez por sesión;
+  «Ahora no» la calla 7 días en ese navegador. Al terminar el diario, el aviso del próximo suma
+  «Mientras tanto: probá gratis el Críptico Plus de hoy».
+- **Garantía visible**: debajo de los planes, la garantía de 10 días (la misma de los términos).
+- **Embudo** en /admin → Crecimiento → «Invitaciones y siguientes pasos»: invitación mostrada /
+  tocada / cerrada, prueba empezada / terminada / «Quiero los 10», visitas a la página, clics en
+  pagar (mensual / anual), pagos abiertos y suscripciones nuevas. Contadores diarios sin identificadores.
+
+Cada interruptor se apaga en /admin → Ajustes sin desplegar.
+
+## Panel: Plus (suscriptores y embudo)
+
+/admin → «Plus: suscriptores y embudo» (permiso `analytics.read`; los nombres de quién compró, solo
+con `players.read`). Muestra suscriptores activos (mensual / anual), cancelaciones que siguen hasta fin
+de período, ingreso mensual estimado (antes de comisiones; el dato exacto está en Polar), compras y
+bajas del período, el embudo completo (invitación → página → prueba gratis → clic en pagar → pago
+abierto → compra), el gráfico día por día y la lista de las últimas 100 compras con cuenta, plan,
+estado y fecha. El Resumen del panel suma una fila «Plus» con los mismos números clave.
+API: `GET /api/admin/analytics/plus?period=30d`.

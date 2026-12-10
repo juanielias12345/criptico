@@ -86,6 +86,9 @@
   // Contador agregado de la interfaz (sin identificadores); respeta «No rastrear». Nunca rompe el juego.
   const uiEvent = (kind) => { if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return; api('/api/ui-event', { method: 'POST', body: { kind }, keepalive: true }).catch(() => {}); };
   const growth = () => meta().then((m) => m.growth || {}).catch(() => ({}));
+  const isPlusMe = () => !!(me && me.plus_until && Date.parse(me.plus_until) > Date.now());
+  // Días de prueba gratis de Plus que puede activar esta cuenta (0 si ya la usó, ya es Plus o está apagada).
+  const canTrialMe = (g) => (me && !me.plus_trial_at && !isPlusMe() && g && g.plus_trial_days > 0 ? g.plus_trial_days : 0);
 
   // Origen de la visita: de qué sitio llegó (solo el dominio), la campaña del enlace y la primera página.
   // Se guarda en el almacenamiento de sesión, y solo si la política de privacidad publicada lo prevé.
@@ -414,6 +417,7 @@
         const data = await api(kind === 'daily' ? '/api/daily/start' : kind === 'plus' ? '/api/plus/daily/start' : '/api/game/start', { method: 'POST', body });
         Object.assign(st, { game: data.game_id, clue: data.clue, notice: data.notice, recycled: data.recycled, hints: [], solved: false, finished: false,
           solution: null, next: null, autoPrefs: st.autoPrefs && !st.game, plus: data.plus || null, maxHints: data.max_hints, timed: data.timed_seconds, dailyDone: data.finished, attempts: 0, hintsUsed: 0, feedback: null, daily: null, tried: [] });
+        if (data.plus && data.plus.taste && !data.finished) uiEvent('plus_taste_start');
         if (data.finished) { st.finished = true; st.solved = data.finished.result === 'solved'; st.solution = data.finished.solution; st.attempts = data.finished.attempts; st.hintsUsed = data.finished.hints_used; }
         if (st.clue && !data.finished) session.bump('seen');
         if (st.mode === 'guided' && st.game && !st.finished) await hint(true);
@@ -580,6 +584,67 @@
     const once = (kind) => { if (!shownOnce.has(kind + st.game)) { shownOnce.add(kind + st.game); uiEvent(kind); } };
     const sget = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
     const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+    // Prueba gratis del Críptico Plus (cuentas sin Plus): al terminarla, la invitación a los 10 de cada día.
+    function plusTasteCard() {
+      once('plus_taste_done');
+      const more = Math.max(0, (st.plus.full || 10) - 1);
+      return el('aside', { class: 'next-step plus-upsell', id: 'plus-taste-done', 'aria-label': 'Plus' },
+        el('h2', {}, el('span', { class: 'plus-badge', text: 'Plus' }), ' ', st.solved ? '¡Lo resolviste! Quedan ' + more + ' más hoy.' : 'Hoy quedan ' + more + ' crípticos Plus más.'),
+        el('p', { text: 'Ese era tu críptico Plus gratis de hoy. Con Plus jugás los ' + (st.plus.full || 10) + ' difíciles de cada día, sin anuncios, con tu nivel contra la comunidad. Desde USD 1 por mes en el plan anual.' }),
+        el('div', { class: 'form-actions' }, el('a', { class: 'btn primary small', href: route('plus') + '#plus-plans', id: 'plus-taste-cta', text: document.getElementById('plus-trial-start') ? 'Jugá los ' + (st.plus.full || 10) + ' gratis' : 'Quiero los ' + (st.plus.full || 10), onclick: (e) => {
+          uiEvent('plus_taste_click');
+          // Con la prueba gratis disponible, el botón la activa directamente (sin tarjeta).
+          const trial = document.getElementById('plus-trial-start');
+          if (trial) { e.preventDefault(); trial.click(); return; }
+          const box = document.getElementById('plus-plans');
+          if (box) { box.scrollIntoView({ behavior: 'smooth' }); }
+        } })));
+    }
+    // Invitación a Plus al resolver (cuentas sin Plus): tras varios resueltos en la sesión o uno difícil.
+    function plusUpsellCard(g) {
+      if (!g.plus_upsell || !me || isPlusMe() || !st.solved || kind !== 'play') return null;
+      const solvedInSession = session.get().solved;
+      const hard = st.clue && st.clue.difficulty >= 4;
+      if (solvedInSession < (g.plus_upsell_after || 5) && !hard) return null;
+      if (Number(store.get('pc_plus_snooze') || 0) > Date.now()) return null;
+      if (sget('pc_plus_seen') && sget('pc_plus_seen') !== String(st.game)) return null;
+      sset('pc_plus_seen', String(st.game));
+      once('plus_upsell_shown');
+      const title = hard ? '¿Te gustan los difíciles?' : '¿Te quedaste con ganas?';
+      // Con la prueba gratis disponible (una vez por cuenta), la invitación la activa con un toque.
+      const trialDays = canTrialMe(g);
+      const body = trialDays ? `Probá Plus ${trialDays} días gratis, sin tarjeta: 10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios. Después volvés solo al plan gratis.`
+        : g.plus_taste ? 'Con Plus tenés 10 crípticos difíciles nuevos por día y jugás sin anuncios. Probá gratis el de hoy.' : 'Con Plus tenés 10 crípticos difíciles nuevos por día y jugás sin anuncios.';
+      const cta = trialDays
+        ? el('button', { class: 'btn ink small', type: 'button', id: 'plus-upsell-cta', text: `Activar ${trialDays} días gratis`, onclick: async (e) => {
+          uiEvent('plus_upsell_click');
+          e.target.setAttribute('aria-busy', 'true');
+          try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); } catch (x) { /* la página de Plus explica el estado */ }
+          location.href = route('plus');
+        } })
+        : el('a', { class: 'btn ink small', href: route('plus') + (g.plus_taste ? '#probar' : ''), id: 'plus-upsell-cta', text: g.plus_taste ? 'Probar gratis' : 'Conocer Plus', onclick: () => uiEvent('plus_upsell_click') });
+      return el('aside', { class: 'next-step plus-upsell', id: 'plus-upsell', 'aria-label': title },
+        el('h2', {}, el('span', { class: 'plus-badge', text: 'Plus' }), ' ', title), el('p', { text: body }),
+        el('div', { class: 'form-actions' },
+          cta,
+          el('button', { class: 'btn quiet small', type: 'button', id: 'plus-upsell-later', text: 'Ahora no', onclick: (e) => {
+            uiEvent('plus_upsell_dismiss');
+            store.set('pc_plus_snooze', Date.now() + 7 * 86400000, !!(getPrefs() || {}).remember);
+            e.target.closest('.next-step').remove();
+          } })));
+    }
+    // Durante la prueba gratis: recordar (una vez por sesión) que hay 10 crípticos Plus esperando en /plus.
+    // El valor de la prueba es jugarlos; quien no los juega no tiene qué extrañar al terminar.
+    function trialNudgeCard() {
+      if (L !== 'es' || !me || !me.plus_trial_at || !isPlusMe() || !st.solved || kind !== 'play' || sget('pc_trial_nudge')) return null;
+      sset('pc_trial_nudge', '1');
+      once('plus_trial_nudge_shown');
+      const left = Math.max(1, Math.ceil((Date.parse(me.plus_until) - Date.now()) / 86400000));
+      return el('aside', { class: 'next-step plus-upsell', id: 'plus-trial-nudge', 'aria-label': 'Plus' },
+        el('h2', {}, el('span', { class: 'plus-badge', text: 'Plus' }), ' ', 'Tus crípticos Plus de hoy te esperan'),
+        el('p', { text: `Tenés 10 crípticos difíciles nuevos por día mientras dure tu prueba (${left === 1 ? 'queda 1 día' : 'quedan ' + left + ' días'}).` }),
+        el('div', { class: 'form-actions' }, el('a', { class: 'btn ink small', href: route('plus') + '#game', id: 'plus-trial-nudge-cta', text: 'Jugar los de hoy', onclick: () => uiEvent('plus_trial_nudge_click') })));
+    }
     async function nextStepCard() {
       const g = await growth();
       const card = (id, title, body, actions) => el('aside', { class: 'next-step', id, 'aria-label': title }, el('h2', { text: title }), body, el('div', { class: 'form-actions' }, actions));
@@ -590,7 +655,15 @@
         const left = (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + (mins % 60) + ' min';
         const time = nextAt.toLocaleTimeString(L === 'es' ? 'es' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
         once('daily_next_shown');
-        return card('daily-next', t('daily_next_t'), el('p', { text: t('daily_next', { time, left }) }), []);
+        const tasteOk = g.plus_taste && me && !isPlusMe();
+        if (tasteOk) once('plus_upsell_shown');
+        // Sin cuenta: quien termina el diario es el público más fiel; se le ofrece la prueba de Plus al crear la cuenta.
+        const anonOk = L === 'es' && !me && g.plus_trial_days > 0;
+        if (anonOk) once('plus_anon_shown');
+        const extra = tasteOk ? [el('a', { class: 'btn small', href: route('plus') + '#probar', id: 'daily-plus-cta', text: 'Mientras tanto: probá gratis el Críptico Plus de hoy', onclick: () => uiEvent('plus_upsell_click') })]
+          : anonOk ? [el('a', { class: 'btn ink small', href: route('account') + '?via=plus_trial&next=' + encodeURIComponent(route('plus')), id: 'daily-plus-anon', text: `¿Querés más? ${g.plus_trial_days} días de Plus gratis`, onclick: () => uiEvent('plus_anon_click') })] : [];
+        return card('daily-next', t('daily_next_t'), [el('p', { text: t('daily_next', { time, left }) }),
+          anonOk ? el('p', { class: 'small', text: `Mientras esperás: creá tu cuenta gratis y jugá 10 crípticos difíciles nuevos por día durante ${g.plus_trial_days} días. Sin tarjeta y sin nada que cancelar.` }) : null], extra);
       }
       if (kind !== 'play') return null;
       const solvedInSession = session.get().solved;
@@ -599,14 +672,21 @@
         sset('pc_signup_seen', String(st.game));
         once('signup_prompt_shown');
         const href = route('account') + '?via=post_solve';
-        return card('signup-prompt', t('signup_t'), [el('p', { text: t('signup_body') }), el('p', { class: 'small muted', text: t('signup_effort') })], [
-          el('a', { class: 'btn ink small', href, id: 'signup-cta', text: t('signup_cta'), onclick: () => uiEvent('signup_prompt_click') }),
+        // La prueba de Plus incluida va en el título y en el botón: es lo que la cuenta suma ya mismo.
+        const giftDays = L === 'es' && g.plus_trial_days > 0 && g.plus_trial_on_signup ? g.plus_trial_days : 0;
+        const gift = giftDays ? el('p', {}, el('b', { text: `Incluye ${giftDays} días de Plus gratis: ` }), '10 crípticos difíciles nuevos por día y tu nivel contra la comunidad. Sin tarjeta; después seguís gratis.') : null;
+        return card('signup-prompt', giftDays ? `¿Te está gustando? Llevate ${giftDays} días de Plus gratis` : t('signup_t'), [el('p', { text: t('signup_body') }), gift, el('p', { class: 'small muted', text: t('signup_effort') })], [
+          el('a', { class: 'btn ink small', href, id: 'signup-cta', text: giftDays ? `Crear cuenta + ${giftDays} días de Plus` : t('signup_cta'), onclick: () => uiEvent('signup_prompt_click') }),
           el('button', { class: 'btn quiet small', type: 'button', id: 'signup-later', text: t('signup_later'), onclick: (e) => {
             uiEvent('signup_prompt_dismiss');
             store.set('pc_signup_snooze', Date.now() + 14 * 86400000, !!(getPrefs() || {}).remember);
             e.target.closest('.next-step').remove();
           } })]);
       }
+      const up = plusUpsellCard(g);
+      if (up) return up;
+      const tn = trialNudgeCard();
+      if (tn) return tn;
       if (g.next_step && st.next && st.next.daily_pending && !sget('pc_daily_nudged')) {
         sset('pc_daily_nudged', '1');
         once('daily_nudge_shown');
@@ -695,7 +775,8 @@
           st.mode === 'guided' ? el('p', { class: 'muted small', text: t('mechhelp_' + s.mechanism) }) : null,
           st.daily && st.daily.players ? el('p', { class: 'small', text: t('daily_stats', { p: st.daily.players, s: st.daily.solved }) }) : null,
           kind === 'daily' && st.dailyDone ? el('p', { class: 'small muted', text: t('daily_done') }) : null,
-          kind === 'plus' && st.plus && st.plus.done >= st.plus.total ? el('p', { class: 'small muted', text: t('plus_done') }) : null,
+          kind === 'plus' && st.plus && st.plus.taste ? plusTasteCard() : null,
+          kind === 'plus' && st.plus && !st.plus.taste && st.plus.done >= st.plus.total ? el('p', { class: 'small muted', text: t('plus_done') }) : null,
           c.origin === 'external' ? el('p', { class: 'attribution' }, t('source') + ': ', c.source_url ? el('a', { href: c.source_url, rel: 'noopener nofollow', text: c.attribution || c.source_url }) : (c.attribution || '—'),
             ' · ', c.author ? t('author_label') + ': ' + c.author : t('author_unknown'), c.license ? ' · ' + t('license_label') + ': ' + (LICENSE_NAMES[c.license] || c.license) : null) : null,
           c.origin === 'generated' ? el('p', { class: 'attribution' }, t('gen_by') + ' · ', el('a', { href: route('credits'), text: t('gen_sources') })) : null,
@@ -885,13 +966,19 @@
       el('h2', {}, el('span', { class: 'plus-badge', text: 'Plus' })),
       st.active
         ? el('p', { text: 'Sos Plus hasta el ' + fmt(st.until) + (st.subscription && st.subscription.status === 'ACTIVE' ? ' y se renueva solo.' : '.') })
-        : el('p', { text: `Sin anuncios, un críptico difícil extra por día y tu nivel contra la comunidad. ${st.plans.monthly.price} por mes o ${st.plans.yearly.price} por año.` }),
+        : el('p', { text: `10 crípticos difíciles nuevos por día, tu nivel contra la comunidad y cero anuncios. ${st.plans.monthly.price} por mes o ${st.plans.yearly.price} por año.` + (st.trial && st.trial.can_start ? ` Probalo ${st.trial.days} días gratis, sin tarjeta.` : '') }),
       el('div', { class: 'form-actions' }, el('a', { class: 'btn ' + (st.active ? '' : 'primary'), href: route('plus'), text: st.active ? 'Ir a tu Plus' : 'Conocer Plus' }))));
   }
 
   async function Account(root) {
     await authReady;
-    const via = new URLSearchParams(location.search).get('via') === 'post_solve' ? 'post_solve' : null;
+    const viaRaw = new URLSearchParams(location.search).get('via');
+    const via = viaRaw === 'post_solve' ? 'post_solve' : null;
+    // Desde «Creá tu cuenta y probá Plus gratis»: al registrarse, la prueba empieza sola.
+    const plusTrialVia = viaRaw === 'plus_trial';
+    // Cuenta nueva = prueba de Plus incluida (growth.plus_trial_on_signup), o pedida desde Plus.
+    const g = await meta().then((m) => m.growth || {}).catch(() => ({}));
+    const trialDays = g.plus_trial_days > 0 && (plusTrialVia || g.plus_trial_on_signup) ? g.plus_trial_days : 0;
     if (me) {
       root.append(el('div', { class: 'auth-card' }, el('p', { class: 'serif', style: 'font-size:1.6rem', text: me.username }),
         el('div', { class: 'form-actions' }, el('a', { class: 'btn ink', href: route('profile'), text: t('nav_profile') }),
@@ -911,17 +998,79 @@
       const btn = el('button', { class: 'btn ' + (kind === 'login' ? 'ink' : 'primary'), type: 'submit', text: t(kind) });
       const f = el('form', { class: 'form auth-card', id: kind + '-form' }, el('h2', { text: t(kind) }),
         el('label', { class: 'field' }, el('span', { text: t('username') }), u), el('label', { class: 'field' }, el('span', {}, t('password'), kind === 'register' ? el('span', { class: 'hint', text: ' — ' + t('pw_rules') }) : null), p),
-        kind === 'register' ? el('label', { class: 'field' }, el('span', { text: t('email_optional') }), e) : null, accept, err, el('div', {}, btn));
+        kind === 'register' ? el('label', { class: 'field' }, el('span', { text: t('email_optional') }), e) : null, accept,
+        kind === 'register' && trialDays && L === 'es' ? el('p', { class: 'small plus-signup-gift' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Tu cuenta incluye ${trialDays} días de Plus gratis. Sin tarjeta; después seguís gratis.`) : null,
+        err, el('div', {}, btn));
       f.addEventListener('submit', async (ev) => {
         ev.preventDefault(); err.textContent = ''; btn.setAttribute('aria-busy', 'true');
-        try { await api('/api/auth/' + kind, { method: 'POST', body: { username: u.value, password: p.value, email: e.value || null, ...(kind === 'register' ? { accept: ok.checked, origin: await visitOrigin(), via: via || undefined } : {}) } }); location.href = nextPath() || route('profile'); } catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); btn.removeAttribute('aria-busy'); }
+        try {
+          const r = await api('/api/auth/' + kind, { method: 'POST', body: { username: u.value, password: p.value, email: e.value || null,
+            ...(kind === 'register' ? { accept: ok.checked, origin: await visitOrigin(), via: via || (plusTrialVia ? 'plus_trial' : undefined), plus_trial: trialDays > 0 || undefined } : {}) } });
+          if (r && r.csrf) csrf = r.csrf;
+          // Con la prueba recién empezada, a Plus a jugar los 10 de hoy, salvo que venga de otra página o tenga
+          // partidas de este navegador para sumar (eso se ofrece en el perfil).
+          location.href = nextPath() || (r && r.plus_trial && !via && !r.link_offer ? route('plus') + '?bienvenida=1' : route('profile'));
+        } catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); btn.removeAttribute('aria-busy'); }
       });
       return f;
     };
     // Si llega desde la invitación al resolver, el registro va primero y se explica qué pasa con sus partidas.
     if (via) root.append(el('p', { class: 'lead', id: 'account-via', text: t('account_via_lead') }), el('div', { class: 'cols' }, mk('register'), mk('login')));
+    else if (plusTrialVia) root.append(el('p', { class: 'lead', id: 'account-via', text: trialDays ? `Creá tu cuenta gratis en un minuto y llevate ${trialDays} días de Plus: 10 crípticos difíciles nuevos por día, sin tarjeta.` : 'Creá tu cuenta gratis en un minuto.' }), el('div', { class: 'cols' }, mk('register'), mk('login')));
     else root.append(el('div', { class: 'cols' }, mk('login'), mk('register')));
   }
+
+  // ── Prueba gratis de Plus: aviso cuando termina pronto o ya terminó (docs/PLUS.md) ──
+  // Barra fina arriba del contenido, una vez por sesión de la pestaña; «×» la calla un día.
+  authReady.then(() => {
+    if (!me || !me.plus_trial_at || !me.plus_until || BOOT.page === 'plus') return;
+    const end = Date.parse(me.plus_until);
+    const left = Math.ceil((end - Date.now()) / 86400000);
+    const ended = end <= Date.now();
+    if (!ended && left > 2) return;
+    if (ended && Date.now() - end > 14 * 86400000) return;
+    try { if (sessionStorage.getItem('pc_trial_bar') || Number(localStorage.getItem('pc_trial_bar_snooze') || 0) > Date.now()) return; sessionStorage.setItem('pc_trial_bar', '1'); } catch (e) { /* sin almacenamiento */ }
+    // Si pagó durante la prueba, la cuenta ya tiene suscripción: no se avisa.
+    api('/api/billing/plus').then((st) => {
+      if (!st || !st.trial || (!st.trial.active && !(st.trial.used && !st.active))) return;
+      const main = document.querySelector('main') || document.body;
+      const text = ended ? 'Tu prueba de Plus terminó. Volvé a los 10 crípticos difíciles por día desde USD 1 al mes.' : `Tu prueba de Plus termina ${left <= 1 ? 'hoy' : 'en ' + left + ' días'}. Seguí desde USD 1 al mes.`;
+      const bar = el('aside', { class: 'notice plus-trial-bar', id: 'plus-trial-bar', 'aria-label': 'Plus' },
+        el('span', { class: 'plus-badge', text: 'Plus' }), ' ', el('a', { href: route('plus') + '#plus-plans', text, onclick: () => uiEvent('plus_trial_banner_click') }), ' ',
+        el('button', { class: 'btn quiet small', type: 'button', 'aria-label': 'Cerrar', text: '×', onclick: () => { try { localStorage.setItem('pc_trial_bar_snooze', String(Date.now() + 86400000)); } catch (e) { /* sin almacenamiento */ } bar.remove(); } }));
+      main.prepend(bar);
+      uiEvent('plus_trial_banner_shown');
+    }).catch(() => {});
+  });
+
+  // ── Regalo de Plus para cuentas que nunca lo probaron (growth.plus_gift_bar, docs/PLUS.md) ──
+  // Barra arriba del contenido, una vez por sesión; un toque activa la prueba y lleva a los crípticos Plus.
+  authReady.then(async () => {
+    if (L !== 'es' || !me || me.role !== 'player' || me.plus_trial_at || isPlusMe() || ['plus', 'account'].includes(BOOT.page)) return;
+    const g = await growth();
+    if (!g.plus_gift_bar || !(g.plus_trial_days > 0)) return;
+    try { if (sessionStorage.getItem('pc_gift_bar') || Number(localStorage.getItem('pc_gift_snooze') || 0) > Date.now()) return; sessionStorage.setItem('pc_gift_bar', '1'); } catch (e) { return; }
+    let st;
+    try { st = await api('/api/billing/plus'); } catch (e) { return; }
+    if (!st || !st.trial || !st.trial.can_start) return;
+    const main = document.querySelector('main') || document.body;
+    const err = el('span', { class: 'field-error', role: 'alert' });
+    const btn = el('button', { class: 'btn primary small', type: 'button', id: 'plus-gift-cta', text: 'Activarlos', onclick: async () => {
+      uiEvent('plus_gift_click'); btn.setAttribute('aria-busy', 'true');
+      try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); location.href = route('plus') + '?bienvenida=1'; }
+      catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); btn.removeAttribute('aria-busy'); }
+    } });
+    const bar = el('aside', { class: 'notice plus-trial-bar plus-gift-bar', id: 'plus-gift-bar', 'aria-label': 'Plus' },
+      el('span', { class: 'plus-badge', text: 'Plus' }), ' ',
+      el('span', { text: `Tenés ${g.plus_trial_days} días de Plus de regalo: 10 crípticos difíciles nuevos por día. Sin tarjeta.` }), ' ', btn, ' ', err,
+      el('button', { class: 'btn quiet small', type: 'button', 'aria-label': 'Cerrar', text: '×', onclick: () => {
+        uiEvent('plus_gift_dismiss');
+        try { localStorage.setItem('pc_gift_snooze', String(Date.now() + 7 * 86400000)); } catch (e) { /* sin almacenamiento */ }
+        bar.remove();
+      } }));
+    main.prepend(bar);
+    uiEvent('plus_gift_shown');
+  });
 
   // ── Arranque por página ──
   const game = $('#game');

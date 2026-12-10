@@ -13,7 +13,7 @@ const ROUTES = {
 const T = {
   es: {
     tagline: 'Crípticos sin límite, de todo el mundo',
-    nav_play: 'Jugar', nav_daily: 'Desafío diario', nav_archive: 'Archivo', nav_contribute: 'Proponer', nav_help: 'Ayuda', nav_faq: 'Preguntas frecuentes',
+    nav_play: 'Jugar', nav_daily: 'Críptico del día', nav_archive: 'Archivo', nav_contribute: 'Proponer', nav_help: 'Ayuda', nav_faq: 'Preguntas frecuentes',
     nav_profile: 'Mi perfil', nav_prefs: 'País e idioma', nav_account: 'Entrar', nav_arena: 'Desafíos', mode_plus_daily: 'Crípticos Plus del día', plus_done: 'Terminaste los crípticos Plus de hoy. Mañana hay una tanda nueva.', nav_plus: 'Plus',
     home_title: 'Acertijos de palabras para mentes curiosas',
     home_lead: 'Cada pista esconde una palabra: una parte la define y otra la arma con un juego de letras. Jugá todas las veces que quieras.',
@@ -181,7 +181,7 @@ Object.assign(T.es, {
   footer_play: 'Jugar', footer_community: 'Comunidad', nav_guide: 'Mecanismos', ui_language: 'Interfaz',
   nav_articles: 'Artículos', nav_about: 'Quiénes somos', nav_contact: 'Contacto', footer_learn: 'Aprender',
   footer_made: 'Crípticos originales y de fuentes con permiso, validados uno por uno. Gratis y sin registro obligatorio para jugar.',
-  home_eyebrow: 'Crípticos sin límite', home_title_a: 'Cada pista esconde', home_title_b: 'una palabra.',
+  home_eyebrow: 'Crípticos en español, gratis y sin límite', home_title_a: 'Crípticos: cada pista esconde', home_title_b: 'una palabra.',
   home_lead: 'Una parte la define; la otra la arma con un juego de letras. Encontrá las dos y resolvé tantos como quieras, sin límite diario ni registro.',
   home_cta: 'Jugar ahora', home_explore: 'Explorar el archivo', home_daily: 'Ver el desafío de hoy',
   fact_clues: 'crípticos validados', fact_langs: 'idiomas', fact_variants: 'variantes regionales',
@@ -195,8 +195,8 @@ Object.assign(T.es, {
   try_ok: 'Exacto: esa es la respuesta.', try_bad: 'Todavía no. Probá con la pista o mirá la solución.', try_reveal: 'Ver la solución',
   try_more: 'Seguir con crípticos reales', try_label: 'Respuesta del ejemplo',
   mech_title: 'Mecanismos', mech_lead: 'Cada críptico usa uno o varios. Elegí uno para practicarlo en el archivo.', n_clues: '{n} crípticos', n_clue: '1 críptico',
-  banner_daily_t: 'El desafío de hoy', banner_daily: 'Un mismo críptico para todos los que juegan en tu idioma. Es opcional: el modo infinito sigue abierto.',
-  banner_daily_cta: 'Ver el desafío', banner_contrib_t: 'Proponé tu propio críptico', banner_contrib: 'Cada propuesta la revisa una persona antes de publicarse.', banner_contrib_cta: 'Proponer',
+  banner_daily_t: 'Críptico del día', banner_daily: 'Una pista nueva cada día, la misma para todos los que juegan. Resolvelo, compartí tu resultado y seguí con el modo infinito.',
+  banner_daily_cta: 'Jugar el críptico del día', banner_contrib_t: 'Proponé tu propio críptico', banner_contrib: 'Cada propuesta la revisa una persona antes de publicarse.', banner_contrib_cta: 'Proponer',
   play_title: 'Jugar', play_lead: 'Modo infinito: cuando resolvés uno, viene otro.',
   session: 'Esta sesión', s_solved: 'resueltos', s_seen: 'vistos', s_streak: 'racha', hints_title: 'Pistas', hint_ask: 'Pedir una pista',
   hints_none: 'Aparecen de a una y solo cuando las pedís.', hints_done: 'Ya usaste todas las pistas.',

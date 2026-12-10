@@ -291,7 +291,7 @@
   V.dashboard = async () => {
     if (!can('analytics.read')) return dashboardBasic();
     const q = qs();
-    const d = await api('/api/admin/analytics/overview?' + apiQs(q, PERIOD_KEYS));
+    const [d, plus] = await Promise.all([api('/api/admin/analytics/overview?' + apiQs(q, PERIOD_KEYS)), api('/api/admin/analytics/plus?' + apiQs(q, ['period', 'from', 'to'])).catch(() => null)]);
     const c = d.current; const p = d.previous; const cg = c.games; const pg = p ? p.games : null;
     // Sin datos en el período anterior: no se muestra comparación en cada tarjeta.
     const P = (k) => (pg ? pg[k] : undefined); const PB = (k) => (p ? p[k] : undefined);
@@ -315,6 +315,13 @@
         kpi('DAU', d.dau, { def: def('dau') }), kpi('WAU', d.wau, { def: def('wau') }), kpi('MAU', d.mau, { def: def('mau') }),
         kpi('Visitas (páginas)', c.visits.pageview, { prev: p ? p.visits.pageview : undefined, def: def('visits') }),
         kpi('Navegadores nuevos', c.visits.new_visitor, { prev: p ? p.visits.new_visitor : undefined, def: def('visits') })),
+      plus ? el('h2', { text: 'Plus' }) : '',
+      plus ? el('div', { class: 'cards' },
+        kpi('Suscriptores activos', plus.subscribers.total, { href: '#plus', link: 'Ver Plus' }),
+        kpi('Compras en el período', plus.period.new_subscriptions, { href: '#plus', link: 'Quién y cuándo' }),
+        kpi('Visitas a la página de Plus', plus.funnel.plus_page_view, { href: '#plus', link: 'Ver embudo' }),
+        kpi('Clics en pagar', plus.funnel.plus_checkout_monthly + plus.funnel.plus_checkout_yearly, { href: '#plus' }),
+        kpi('Ingreso mensual estimado', plus.subscribers.mrr_usd, { fmt: (v) => 'USD ' + nf(v), def: 'Mensuales × USD 1,50 + anuales × USD 1. Antes de comisiones; el dato exacto está en Polar.' })) : '',
       el('h2', { text: 'Partidas' }),
       el('div', { class: 'cards' },
         kpi('Iniciadas', cg.started, { prev: P('started'), def: def('started'), href: '#games' }),
@@ -657,6 +664,68 @@
           ...['d1', 'd7', 'd30', 'returned'].map((k) => el('td', { class: 'heat', 'data-v': isNum(c[k]) ? String(Math.min(4, Math.floor(c[k] / 20))) : '', text: isNum(c[k]) ? pct(c[k]) : '—' }))))) : empty()));
   };
 
+  // ── Plus: suscriptores, compras y embudo (docs/PLUS.md) ──
+  const SUB_STATUS = { active: 'Activa', on_trial: 'En prueba', past_due: 'Cobro demorado', cancelled: 'Cancelada (sigue hasta el fin del período)', expired: 'Terminada', incomplete: 'Pago incompleto' };
+  V.plus = async () => {
+    const q = qs();
+    const d = await api('/api/admin/analytics/plus?' + apiQs(q, ['period', 'from', 'to']));
+    const f = d.funnel; const S = d.subscribers;
+    const rate = (a, b) => (b ? pct((a / b) * 100) : NA);
+    const usd = (v) => 'USD ' + nf(v);
+    const checkout = f.plus_checkout_monthly + f.plus_checkout_yearly;
+    const steps = [
+      ['Vieron una invitación a Plus (al resolver o al terminar el diario)', f.plus_upsell_shown, ''],
+      ['… la tocaron', f.plus_upsell_click, rate(f.plus_upsell_click, f.plus_upsell_shown) + ' de las vistas'],
+      ['… la cerraron («Ahora no»)', f.plus_upsell_dismiss, rate(f.plus_upsell_dismiss, f.plus_upsell_shown) + ' de las vistas'],
+      ['Entraron a la página de Plus (una vez por sesión)', f.plus_page_view, ''],
+      ['Empezaron la prueba gratis del día', f.plus_taste_start, rate(f.plus_taste_start, f.plus_page_view) + ' de las visitas'],
+      ['… la terminaron', f.plus_taste_done, rate(f.plus_taste_done, f.plus_taste_start) + ' de las empezadas'],
+      ['… tocaron «Quiero los 10»', f.plus_taste_click, rate(f.plus_taste_click, f.plus_taste_done) + ' de las terminadas'],
+      ['Sin cuenta: vieron «Creá tu cuenta y probá Plus» al terminar el diario', f.plus_anon_shown, ''],
+      ['… la tocaron', f.plus_anon_click, rate(f.plus_anon_click, f.plus_anon_shown) + ' de las vistas'],
+      ['Cuentas sin prueba: vieron la barra «días de Plus de regalo»', f.plus_gift_shown, ''],
+      ['… la activaron', f.plus_gift_click, rate(f.plus_gift_click, f.plus_gift_shown) + ' de las vistas'],
+      ['Activaron la prueba gratis de Plus (sin tarjeta, en total)', f.plus_trial_started, ''],
+      ['… de ellas, incluida al crear la cuenta', f.plus_trial_signup, rate(f.plus_trial_signup, f.plus_trial_started) + ' de las pruebas'],
+      ['En prueba: vieron el recordatorio de sus crípticos Plus', f.plus_trial_nudge_shown, ''],
+      ['… lo tocaron', f.plus_trial_nudge_click, rate(f.plus_trial_nudge_click, f.plus_trial_nudge_shown) + ' de las vistas'],
+      ['… vieron el aviso de fin de prueba', f.plus_trial_banner_shown, ''],
+      ['… lo tocaron', f.plus_trial_banner_click, rate(f.plus_trial_banner_click, f.plus_trial_banner_shown) + ' de los avisos'],
+      ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],
+      ['Se abrió la página de pago', f.plus_checkout_created, rate(f.plus_checkout_created, checkout) + ' de los clics'],
+      ['Compraron (suscripciones nuevas)', f.plus_subscribed, rate(f.plus_subscribed, f.plus_checkout_created) + ' de los pagos abiertos'],
+      ['… de ellas, cuentas que habían hecho la prueba gratis', f.plus_trial_subscribed, rate(f.plus_trial_subscribed, f.plus_trial_started) + ' de las pruebas'],
+    ];
+    const max = Math.max(1, ...steps.map((x) => x[1]));
+    const series = [{ k: 'plus_page_view', t: 'Visitas a Plus' }, { k: 'plus_upsell_click', t: 'Clics en la invitación' }, { k: 'plus_checkout', t: 'Clics en pagar' }, { k: 'plus_subscribed', t: 'Compras' }];
+    const points = d.days.map((x) => ({ ...x, plus_checkout: (x.plus_checkout_monthly || 0) + (x.plus_checkout_yearly || 0) }));
+    main.replaceChildren(el('div', { class: 'adm-head' }, el('h1', { text: 'Plus: suscriptores y embudo' })),
+      filterBar(q, { geo: false }),
+      el('div', { class: 'cards' },
+        kpi('Suscriptores activos', S.total, { def: 'Cuentas con una suscripción que se renueva (mensual o anual) y Plus vigente. Sin las canceladas.' }),
+        kpi('Mensuales / anuales', nf(S.monthly, 0) + ' / ' + nf(S.yearly, 0), { txt: true, fmt: (v) => v }),
+        kpi('Ingreso mensual estimado', S.mrr_usd, { fmt: usd, def: 'Mensuales × USD 1,50 + anuales × USD 1 (USD 12 / 12). Antes de comisiones e impuestos; el dato exacto está en Polar.' }),
+        kpi('En prueba gratis ahora', S.trial_active, { def: 'Cuentas con la prueba gratis de Plus vigente y sin suscripción. Total histórico de pruebas: ' + nf(S.trial_total, 0) + '.' }),
+        kpi('Cancelaron (siguen hasta fin de período)', S.cancelling, { warn: true }),
+        kpi('Compras en el período', d.period.new_subscriptions, { def: 'Suscripciones nuevas creadas en el período elegido.' }),
+        kpi('Bajas en el período', d.period.cancellations, { warn: true })),
+      section('Embudo del período: ¿quién entra, aprieta y compra?',
+        el('p', { class: 'small muted', text: 'Contadores diarios sin identificadores (no cuentan los navegadores con «No rastrear»). «Se abrió la página de pago» y «Compraron» los anota el servidor.' }),
+        el('ol', { class: 'funnel' }, steps.map(([t, n, r]) => el('li', {}, el('span', { class: 'bar-label', text: t }),
+          el('span', { class: 'bar-track' }, el('span', { class: 'bar-fill', style: 'width:' + Math.max(1, Math.round((n / max) * 100)) + '%' })),
+          el('span', { class: 'bar-value', text: nf(n, 0) + (r ? ' · ' + r : '') }))))),
+      section('Día por día', points.length ? lineChart(points, series, { height: 160, label: 'Embudo de Plus por día' }) : empty('Todavía no hay movimiento de Plus en este período.')),
+      section('Compras (últimas 100)',
+        d.purchases.length ? table(['Fecha de compra', 'Cuenta', 'Plan', 'Estado', 'Próximo cobro / fin', 'Plus vigente'], d.purchases.map((x) => el('tr', {},
+          el('td', { text: fmt(x.bought_at) }),
+          el('td', {}, x.user_id ? el('a', { href: '#player/' + x.user_id, text: x.username || x.name || x.user_id }) : (x.username === null && x.user_id === null ? 'Cuenta no vinculada o sin permiso' : '—')),
+          el('td', { text: x.plan === 'yearly' ? 'Anual' : 'Mensual' }),
+          el('td', { text: SUB_STATUS[x.status] || x.status }),
+          el('td', { text: fmt(x.renews_at || x.ends_at) }),
+          el('td', { text: x.plus_active ? 'Sí' : 'No' })))) : empty('Todavía no hay compras.'),
+        el('p', { class: 'small muted', text: 'Los reembolsos se ven en Polar (Sales). Una compra reembolsada y cancelada aparece acá como «Terminada».' })));
+  };
+
   // Invitaciones y siguientes pasos (docs/CRECIMIENTO-PRODUCTO.md): contadores diarios sin identificadores.
   function growthBlock(f) {
     const u = f.ui || {}; const n = (k) => u[k] || 0;
@@ -673,6 +742,16 @@
       ['… lo abrieron', n('daily_nudge_click'), rate(n('daily_nudge_click'), n('daily_nudge_shown')) + ' de los mostrados'],
       ['Aviso «el próximo desafío llega…» al terminar el diario', n('daily_next_shown'), ''],
       ['«Otro críptico» después de terminar uno', n('next_after_solve'), ''],
+      ['Plus · invitación al resolver: mostrada', n('plus_upsell_shown'), ''],
+      ['… la tocaron', n('plus_upsell_click'), rate(n('plus_upsell_click'), n('plus_upsell_shown')) + ' de las mostradas'],
+      ['… la cerraron', n('plus_upsell_dismiss'), rate(n('plus_upsell_dismiss'), n('plus_upsell_shown')) + ' de las mostradas'],
+      ['Plus · prueba gratis del día: empezada', n('plus_taste_start'), ''],
+      ['… terminada', n('plus_taste_done'), rate(n('plus_taste_done'), n('plus_taste_start')) + ' de las empezadas'],
+      ['… tocaron «Quiero los 10»', n('plus_taste_click'), rate(n('plus_taste_click'), n('plus_taste_done')) + ' de las terminadas'],
+      ['Plus · visitas a la página (una por sesión)', n('plus_page_view'), ''],
+      ['… tocaron pagar (mensual / anual)', n('plus_checkout_monthly') + n('plus_checkout_yearly'), nf(n('plus_checkout_monthly'), 0) + ' / ' + nf(n('plus_checkout_yearly'), 0) + ' · ' + rate(n('plus_checkout_monthly') + n('plus_checkout_yearly'), n('plus_page_view')) + ' de las visitas'],
+      ['… se abrió el pago', n('plus_checkout_created'), ''],
+      ['… suscripciones nuevas', n('plus_subscribed'), rate(n('plus_subscribed'), n('plus_checkout_created')) + ' de los pagos abiertos'],
     ];
     return section('Invitaciones y siguientes pasos',
       el('p', { class: 'small muted', text: 'Contadores por día, sin identificadores, desde que se publicaron estos cambios. No admiten filtros de país o idioma. No se cuentan los navegadores con «No rastrear».' }),
@@ -902,7 +981,12 @@
       el('div', { class: 'adm-head' }, el('h1', { text: 'Banco de crípticos' }),
         el('p', { class: 'muted small', text: 'Meta independiente por idioma y dificultad. Solo cuentan los publicados: validados, sin dudas y con derechos habilitados. Generador ' + (m.generator || '—') + '.' }),
         el('div', { class: 'toolbar' }, can('export.data') ? el('a', { class: 'btn', href: '/api/admin/export/bank.csv?' + params, text: 'Exportar matriz CSV' }) : '',
-          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '')),
+          can('bank.audit') ? el('a', { class: 'btn', href: '#bankaudit', text: 'Auditar muestra (' + nn(m.audits.pending) + ' pendientes)' }) : '',
+          can('catalog.write') ? el('button', { class: 'btn', type: 'button', text: 'Aprobar generadas (hasta 500)', onclick: async () => {
+            if (!confirm('Marcar como "ok" hasta 500 claves generadas publicadas sin auditar. ¿Continuar?')) return;
+            const r = await api('/api/admin/clues/bulk-audit', { method: 'POST', body: {} });
+            alert('Aprobadas: ' + r.updated + ' claves. Ahora tienen página indexada en Google.');
+          } }) : '')),
       el('form', { class: 'toolbar', onsubmit: (e) => { e.preventDefault(); go(); } }, Object.values(fl), el('button', { class: 'btn', type: 'submit', text: 'Filtrar' }),
         filtered ? el('a', { class: 'btn', href: '#bank', text: 'Quitar filtros' }) : ''),
       el('div', { class: 'cards' },

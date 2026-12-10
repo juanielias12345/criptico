@@ -17,6 +17,7 @@ const track = require('../services/tracking');
 const people = require('../services/people');
 const { classify } = require('../lib/origin');
 const uiEvents = require('../services/uievents');
+const PLUS = require('../services/plus');
 
 const a = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -55,7 +56,10 @@ module.exports = function api() {
     res.json({ languages, variants, totals, categories, modes: await getSetting(db, 'modes.enabled'), max_hints: await getSetting(db, 'game.max_hints'),
       store_origin: await getSetting(db, 'privacy.store_origin'),
       growth: { direct_start: await getSetting(db, 'growth.direct_start'), signup_prompt: await getSetting(db, 'growth.signup_prompt'),
-        signup_prompt_after: await getSetting(db, 'growth.signup_prompt_after'), next_step: await getSetting(db, 'growth.next_step') } });
+        signup_prompt_after: await getSetting(db, 'growth.signup_prompt_after'), next_step: await getSetting(db, 'growth.next_step'),
+        plus_taste: await getSetting(db, 'growth.plus_taste'), plus_upsell: await getSetting(db, 'growth.plus_upsell'), plus_upsell_after: await getSetting(db, 'growth.plus_upsell_after'),
+        plus_trial_days: await getSetting(db, 'growth.plus_trial_days'), plus_trial_on_signup: await getSetting(db, 'growth.plus_trial_on_signup'),
+        plus_gift_bar: await getSetting(db, 'growth.plus_gift_bar') } });
   }));
 
   // Origen de la visita para un jugador o cuenta nueva. Solo si la política de privacidad
@@ -104,11 +108,13 @@ module.exports = function api() {
     res.json(out);
   }));
 
-  // Críptico Plus del día: solo cuentas Plus (ver services/plus.js).
+  // Crípticos Plus del día: la tanda de 10 es de Plus; con growth.plus_taste, las cuentas sin Plus
+  // prueban gratis el primero de la tanda (ver services/plus.js y docs/PLUS.md).
   r.post('/plus/daily/start', a(async (req, res) => {
-    if (!req.user) throw new HttpError(401, 'login_required', 'Entrá con tu cuenta Plus para jugarlo.');
-    if (!require('../services/plus').isPlus(req.user)) throw new HttpError(403, 'plus_required', 'El Críptico Plus del día es exclusivo de Plus.');
-    const out = await game.startPlusDaily(req.app.locals.db, { playerId: req.playerId, ...readStart(req), origin: await originFor(req, (req.body || {}).origin) });
+    if (!req.user) throw new HttpError(401, 'login_required', 'Entrá con tu cuenta para jugarlo.');
+    const taste = !require('../services/plus').isPlus(req.user);
+    if (taste && !(await getSetting(req.app.locals.db, 'growth.plus_taste'))) throw new HttpError(403, 'plus_required', 'El Críptico Plus del día es exclusivo de Plus.');
+    const out = await game.startPlusDaily(req.app.locals.db, { playerId: req.playerId, ...readStart(req), taste, origin: await originFor(req, (req.body || {}).origin) });
     await linkPlayer(req, res, out.player_id);
     delete out.player_id;
     res.json(out);
@@ -178,7 +184,7 @@ module.exports = function api() {
     const page = Math.max(1, Math.min(1000, Number(q.page) || 1)); const per = 24;
     const total = await STATS.filteredCount(db, `SELECT COUNT(*) AS n FROM clues WHERE ${where.join(' AND ')}`, args);
     const rows = await db.all(`SELECT * FROM clues WHERE ${where.join(' AND ')} ORDER BY published_at DESC, id LIMIT ? OFFSET ?`, [...args, per, (page - 1) * per]);
-    res.set('Cache-Control', 'public, max-age=60');
+    res.set('Cache-Control', 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
     res.json({ total, page, per_page: per, items: rows.map(publicClue) });
   }));
 
@@ -248,8 +254,18 @@ module.exports = function api() {
     const via = b.via === 'post_solve' ? 'post_solve' : null;
     if (via) await db.run('UPDATE users SET signup_via = ? WHERE id = ?', [via, s.user.id]);
     await uiEvents.bump(db, via ? 'signup_completed_post_solve' : 'signup_completed');
+    // Cuenta nueva con la prueba de Plus incluida (growth.plus_trial_on_signup): la pide el formulario del
+    // sitio con plus_trial: true; desde «Creá tu cuenta y probá Plus» se pide aunque el ajuste esté apagado.
+    let plusTrial = null;
+    if (b.plus_trial === true && (b.via === 'plus_trial' || await getSetting(db, 'growth.plus_trial_on_signup'))) {
+      try {
+        plusTrial = await PLUS.startTrial(db, { ...s.user, plus_trial_at: null, plus_until: null });
+        await uiEvents.bump(db, 'plus_trial_signup');
+        s.user = { ...s.user, plus_trial_at: new Date().toISOString(), plus_until: plusTrial.until };
+      } catch (e) { plusTrial = null; }
+    }
     cookie(res, req.app.locals.config, 'sid', s.token, { maxAge: 30 * 86400 });
-    res.status(201).json({ user: s.user, csrf: s.csrf, link_offer: await linkOffer(db, req.playerId) });
+    res.status(201).json({ user: s.user, csrf: s.csrf, link_offer: await linkOffer(db, req.playerId), plus_trial: plusTrial });
   }));
   r.post('/auth/login', a(async (req, res) => {
     const db = req.app.locals.db;
@@ -299,6 +315,11 @@ module.exports = function api() {
   }));
   r.get('/auth/me', a(async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    // Marca legible por public/js/ads.js: las páginas pueden llegar desde la caché de la CDN
+    // (iguales para todos, con anuncios) y a quien es Plus no se le cargan.
+    const plus = require('../services/plus').isPlus(req.user);
+    if (plus) cookie(res, req.app.locals.config, 'cp', '1', { maxAge: 30 * 86400, httpOnly: false });
+    else if (req.cookies && req.cookies.cp) cookie(res, req.app.locals.config, 'cp', '', { maxAge: 0, httpOnly: false });
     res.json({ user: req.user, csrf: req.session ? req.session.csrf : null });
   }));
 
