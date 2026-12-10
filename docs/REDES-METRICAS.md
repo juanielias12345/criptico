@@ -221,3 +221,19 @@ Lo que sigue:
 3. **Protección de racha como beneficio de Plus.** La racha es lo que la gente más cuida, así que perderla es el momento de mayor intención de compra.
 4. **Cada video «Nivel Plus» cierra con «probalo gratis 7 días»** en lugar de «probá uno gratis», y lleva a /es/plus con utm_campaign=plus.
 5. **No hay proveedor de email,** así que el aviso de fin de prueba depende de la barra dentro del sitio. Sumar email (por ejemplo Resend) permitiría avisar el día 6 de la prueba.
+
+## 9. Lanzamiento de Plus Fundador y racha protegida (desde que el producto esté activo en Polar)
+
+Las piezas siguen el formato que mejor rindió, «Nivel Plus» de 8 s:
+- **f1 y f2:** cierran con la oferta de Fundador.
+- **s1 y s2:** cierran con la racha protegida.
+
+El script es `scripts/social/relampago/plus-serie-4.json` y los videos quedan en `public/social/plus/`.
+
+Textos (Instagram reel, Facebook reel, TikTok y YouTube Short). Los dos primeros son la oferta de Fundador; los dos últimos, la racha protegida:
+- **f1:** «Nivel Plus 💎 ¿Lo sacás en 5 segundos? Dejá tu respuesta 👇 Lanzamos Plus Fundador: un solo pago y Plus para siempre. Solo 100 lugares, hasta el 15/1, en playcripticos.com/es/plus (link en el perfil)».
+- **f2:** «¿Te salió? 👇 Quedan pocos lugares de Plus Fundador: pagás una vez y tenés los 10 crípticos difíciles por día, para siempre y sin anuncios. playcripticos.com/es/plus».
+- **s1:** «¿Cuántos días seguidos llevás? 🔥 Contalo 👇 Con Plus tu racha no se corta: si un día no jugás, se cubre sola. Probalo 7 días gratis, sin tarjeta: playcripticos.com/es/plus».
+- **s2:** «¿Se te cortó la racha? 🛡️ Con Plus la recuperás: hasta 2 días por mes protegidos. Probalo 7 días gratis en playcripticos.com/es/plus».
+
+En la imagen de las 09:00 de Instagram, el llamado a Plus cambia a «Plus Fundador: un solo pago, para siempre (quedan pocos lugares)» hasta el 15/1.
