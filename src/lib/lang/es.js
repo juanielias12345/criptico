@@ -23,6 +23,22 @@ const abbreviations = {
   'SANTO': ['S', 'SAN', 'STO'], 'SAN': ['S'], 'SEÑOR': ['SR'], 'SEÑORA': ['SRA'], 'USTED': ['UD', 'VD'],
   'METRO': ['M'], 'KILO': ['K', 'KG'], 'LITRO': ['L'], 'GRAMO': ['G'], 'SEGUNDO': ['S'], 'HORA': ['H'],
   'NUMEROPI': ['PI'], 'PI': ['PI'], 'NADA': ['O'], 'CERO': ['O'],
+  // más números romanos (paquetes editoriales, docs/PAQUETES.md)
+  'DOS': ['II'], 'TRES': ['III'], 'CUATRO': ['IV'], 'SEIS': ['VI'], 'SIETE': ['VII'], 'NUEVE': ['IX'], 'ONCE': ['XI'],
+  'VEINTE': ['XX'], 'CUARENTA': ['XL'], 'SESENTA': ['LX'],
+  // más símbolos químicos
+  'ZINC': ['ZN'], 'MERCURIO': ['HG'], 'CLORO': ['CL'], 'FLUOR': ['F'], 'YODO': ['I'], 'NIQUEL': ['NI'], 'ALUMINIO': ['AL'],
+  'SILICIO': ['SI'], 'MAGNESIO': ['MG'], 'BARIO': ['BA'], 'CROMO': ['CR'], 'ARSENICO': ['AS'], 'PLATINO': ['PT'],
+  'VANADIO': ['V'], 'GALIO': ['GA'], 'GERMANIO': ['GE'], 'SELENIO': ['SE'], 'BROMO': ['BR'], 'ITRIO': ['Y'], 'CADMIO': ['CD'],
+  'INDIO': ['IN'], 'TELURO': ['TE'], 'XENON': ['XE'], 'CESIO': ['CS'], 'LANTANO': ['LA'], 'CERIO': ['CE'], 'TALIO': ['TL'],
+  'BISMUTO': ['BI'], 'POLONIO': ['PO'], 'RADON': ['RN'], 'TORIO': ['TH'], 'PLUTONIO': ['PU'], 'MANGANESO': ['MN'],
+  'BERILIO': ['BE'], 'MOLIBDENO': ['MO'], 'RUTENIO': ['RU'], 'RODIO': ['RH'], 'PALADIO': ['PD'], 'IRIDIO': ['IR'],
+  'OSMIO': ['OS'], 'NOBELIO': ['NO'], 'TANTALO': ['TA'], 'ERBIO': ['ER'], 'EUROPIO': ['EU'], 'HOLMIO': ['HO'],
+  'ACTINIO': ['AC'], 'ASTATO': ['AT'], 'RENIO': ['RE'], 'ANTIMONIO': ['SB'], 'AMERICIO': ['AM'], 'NEPTUNIO': ['NP'],
+  'PROTACTINIO': ['PA'], 'TUNGSTENO': ['W'], 'WOLFRAMIO': ['W'],
+  // unidades y otras convencionales
+  'VATIO': ['W'], 'VOLTIO': ['V'], 'AMPERIO': ['A'], 'TONELADA': ['T'], 'KILOMETRO': ['KM'], 'CENTIMETRO': ['CM'],
+  'MILIMETRO': ['MM'], 'IZQUIERDA': ['I'], 'DERECHA': ['D'],
 };
 
 // Nombres de las letras: "pierde la ele" → L.
@@ -39,28 +55,38 @@ const indicators = {
     'alborotado', 'en desorden', 'con desorden', 'enredado', 'deshecho', 'disparatado', 'lío',
     'desordenada', 'desarmado', 'desarmada', 'gastado', 'gastada', 'distraído', 'distraída', 'torpe', 'averiado',
     'averiada', 'desafinado', 'desafinados', 'enloquecido', 'enloquecida', 'caído', 'caída', 'perdido', 'perdida',
-    'derramado', 'derramada'],
+    'derramado', 'derramada',
+    'nervioso', 'nerviosa', 'agitada', 'revuelve', 'reparte', 'arregla', 'compone', 'inquieto', 'inquieta', 'salvaje', 'suelto', 'suelta', 'herido', 'herida', 'en ruinas', 'reformada', 'destrozado', 'destrozada', 'extraviado', 'extraviada', 'borracho', 'borracha', 'enloquece', 'retorcido', 'retorcida', 'furioso', 'furiosa', 'trastornado', 'trastornada', 'desquiciado', 'desquiciada', 'disfrazado', 'disfrazada', 'cambia', 'altera', 'moldea', 'reorganiza', 'desarma', 'sacude', 'revuelven', 'mezclan'],
   hidden: ['esconde', 'esconden', 'escondido', 'oculta', 'oculto', 'guarda', 'contiene', 'encierra', 'en', 'dentro de',
-    'parte de', 'algo de', 'tiene', 'alberga', 'lleva dentro'],
+    'parte de', 'algo de', 'tiene', 'alberga', 'lleva dentro',
+    'escondida', 'escondidos', 'ocultan', 'ocultos', 'incluye', 'encubre', 'esconde en', 'oculto en', 'parcialmente'],
   reversal: ['de vuelta', 'al revés', 'vuelto', 'vueltos', 'vuelve', 'que vuelve', 'que regresan', 'que regresa',
     'regresa', 'retrocede', 'hacia atrás', 'invertido', 'se da vuelta', 'se dan vuelta', 'devuelto', 'volviendo',
-    'en retroceso', 'dados vuelta'],
+    'en retroceso', 'dados vuelta',
+    'retrocediendo', 'para atrás', 'regresando', 'devuelve', 'devuelta', 'vuelta', 'gira', 'girando', 'reculando', 'de regreso', 'invertida', 'volteado', 'volteada', 'que retrocede'],
   container: ['guarda', 'guardo', 'guardando', 'contiene', 'encierra', 'abraza', 'rodea', 'recibe', 'toma', 'alberga',
-    'envuelve', 'con dentro', 'por dentro', 'que guarda', 'atrapa', 'acoge'],
-  insertion: ['en', 'dentro de', 'entre', 'metido en', 'dentro', 'adentro'],
-  deletion_first: ['sin principio', 'sin cabeza', 'descabezado', 'descabezada', 'sin comienzo', 'decapitado', 'sin inicio'],
-  deletion_last: ['sin fin', 'sin final', 'infinito', 'sin cola', 'corto', 'inacabado', 'sin terminar', 'sin acabar'],
-  deletion_letter: ['pierde', 'sin', 'quita', 'perdiendo', 'que pierde', 'le falta', 'sin la', 'pierde la'],
+    'envuelve', 'con dentro', 'por dentro', 'que guarda', 'atrapa', 'acoge',
+    'ciñe', 'cubre', 'tapa', 'envuelven', 'rodean', 'abrazan', 'encierran', 'contienen', 'guardan', 'acogen', 'atrapan', 'reciben', 'toman', 'protege', 'esconde dentro'],
+  insertion: ['en', 'dentro de', 'entre', 'metido en', 'dentro', 'adentro',
+    'metida en', 'metidos en', 'en medio de', 'dentro del', 'adentro de', 'en el centro de', 'penetra', 'se mete en', 'entra en', 'invade'],
+  deletion_first: ['sin principio', 'sin cabeza', 'descabezado', 'descabezada', 'sin comienzo', 'decapitado', 'sin inicio',
+    'decapitada', 'descabezados', 'pierde la cabeza', 'sin el principio', 'sin arranque', 'sin su inicio'],
+  deletion_last: ['sin fin', 'sin final', 'infinito', 'sin cola', 'corto', 'inacabado', 'sin terminar', 'sin acabar',
+    'casi', 'acortado', 'acortada', 'sin el final', 'sin punta', 'sin rabo', 'cortado', 'cortada', 'sin remate', 'interminable', 'incompleto', 'incompleta'],
+  deletion_letter: ['pierde', 'sin', 'quita', 'perdiendo', 'que pierde', 'le falta', 'sin la', 'pierde la',
+    'sin corazón', 'descorazonado', 'descorazonada', 'vacío', 'vacía', 'pierden', 'sin su', 'perdió', 'suelta', 'deja', 'abandona'],
   homophone: ['se oye', 'según se oye', 'suena', 'suena a', 'dicen', 'de oído', 'en voz alta', 'oímos', 'según dicen',
-    'que suena', 'se escucha'],
-  initials: ['al principio', 'al inicio', 'al comienzo', 'inicialmente', 'iniciales', 'cabezas', 'primeras', 'comienzos de', 'principios de'],
+    'que suena', 'se escucha',
+    'oído', 'se dice', 'al oído', 'escuchado', 'escuchada', 'de palabra', 'por radio'],
+  initials: ['al principio', 'al inicio', 'al comienzo', 'inicialmente', 'iniciales', 'cabezas', 'primeras', 'comienzos de', 'principios de',
+    'cabezas de', 'primeras letras de', 'al empezar', 'para empezar', 'inicios de', 'líderes de'],
   charade: ['con', 'y', 'más', 'tras', 'después de', 'antes de', 'junto a', 'sobre'],
 };
 
 // Palabras de enlace aceptadas entre definición y juego de palabras.
 const linkWords = ['para', 'por', 'de', 'del', 'en', 'y', 'es', 'que', 'con', 'da', 'dan', 'hace', 'se', 'a', 'al',
   'el', 'la', 'los', 'las', 'un', 'una', 'lo', 'forma', 'forman', 'son', 'resulta', 'donde', 'como', 'ante', 'o', 'hacia',
-  'regala'];
+  'regala', 'e', 'u', 'su', 'sus', 'le', 'les', 'me', 'te', 'mi', 'nos', 'pero', 'cuando', 'si', 'tras', 'sobre'];
 
 // Rasgos fonéticos por variante. Seseo: Z/C(e,i) suenan como S. Yeísmo: LL suena como Y.
 function phoneticKey(word, features = []) {
