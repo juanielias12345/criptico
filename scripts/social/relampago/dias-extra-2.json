@@ -1,0 +1,236 @@
+{
+ "days": [
+  {
+   "n": 70,
+   "date": "2027-01-01",
+   "clue": {
+    "clue_text": "Astro con cola o juguete que vuela con el viento (6)",
+    "answer": "COMETA",
+    "mechanism": "double",
+    "definition": "astro con cola",
+    "explanation": "[\"Definición: «astro con cola».\", \"Doble definición: COMETA es el astro con cola y también el juguete que se remonta con el viento.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 71,
+   "date": "2027-01-02",
+   "clue": {
+    "clue_text": "Agarra e infusión: rojo de la ensalada (6)",
+    "answer": "TOMATE",
+    "mechanism": "charade",
+    "definition": "rojo de la ensalada",
+    "explanation": "[\"Definición: «rojo de la ensalada».\", \"«Agarra» → TOMA. «infusión» → TE.\", \"Se unen TOMA + TE = TOMATE.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy",
+   "weekend": [
+    {
+     "clue_text": "Roedor o lo movés frente a la pantalla (5)",
+     "answer": "RATON",
+     "mechanism": "double",
+     "definition": "roedor",
+     "explanation": "[\"Definición: «roedor».\", \"Doble definición: RATÓN es el roedor y también el que movés con la mano frente a la pantalla.\"]"
+    },
+    {
+     "clue_text": "Saco revuelto: un objeto cualquiera (4)",
+     "answer": "COSA",
+     "mechanism": "anagram",
+     "definition": "un objeto cualquiera",
+     "explanation": "[\"Definición: «un objeto cualquiera».\", \"«revuelto» indica anagrama: SACO reordenado da COSA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 72,
+   "date": "2027-01-03",
+   "clue": {
+    "clue_text": "Juguete o parte del brazo (6)",
+    "answer": "MUÑECA",
+    "mechanism": "double",
+    "definition": "juguete",
+    "explanation": "[\"Definición: «juguete».\", \"Doble definición: la MUÑECA es un juguete y también la articulación entre la mano y el brazo.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?",
+   "weekend_solutions": [
+    {
+     "clue_text": "Roedor o lo movés frente a la pantalla (5)",
+     "answer": "RATON",
+     "mechanism": "double",
+     "definition": "roedor",
+     "explanation": "[\"Definición: «roedor».\", \"Doble definición: RATÓN es el roedor y también el que movés con la mano frente a la pantalla.\"]"
+    },
+    {
+     "clue_text": "Saco revuelto: un objeto cualquiera (4)",
+     "answer": "COSA",
+     "mechanism": "anagram",
+     "definition": "un objeto cualquiera",
+     "explanation": "[\"Definición: «un objeto cualquiera».\", \"«revuelto» indica anagrama: SACO reordenado da COSA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 73,
+   "date": "2027-01-04",
+   "clue": {
+    "clue_text": "Océano e infusiones: día de la semana (6)",
+    "answer": "MARTES",
+    "mechanism": "charade",
+    "definition": "día de la semana",
+    "explanation": "[\"Definición: «día de la semana».\", \"«Océano» → MAR. «infusiones» → TES.\", \"Se unen MAR + TES = MARTES.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 74,
+   "date": "2027-01-05",
+   "clue": {
+    "clue_text": "Moras revueltas: flores atadas (5)",
+    "answer": "RAMOS",
+    "mechanism": "anagram",
+    "definition": "flores atadas",
+    "explanation": "[\"Definición: «flores atadas».\", \"«revueltas» indica anagrama: MORAS reordenado da RAMOS.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 75,
+   "date": "2027-01-06",
+   "clue": {
+    "clue_text": "Vaso con pie o parte alta del árbol (4)",
+    "answer": "COPA",
+    "mechanism": "double",
+    "definition": "vaso con pie",
+    "explanation": "[\"Definición: «vaso con pie».\", \"Doble definición: la COPA es un vaso con pie y también la parte alta y frondosa del árbol.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 76,
+   "date": "2027-01-07",
+   "clue": {
+    "clue_text": "Número del círculo y roedor: asaltante del mar (6)",
+    "answer": "PIRATA",
+    "mechanism": "charade",
+    "definition": "asaltante del mar",
+    "explanation": "[\"Definición: «asaltante del mar».\", \"«Número del círculo» → PI. «roedor» → RATA.\", \"Se unen PI + RATA = PIRATA.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 77,
+   "date": "2027-01-08",
+   "clue": {
+    "clue_text": "Vegetal o parte de abajo del pie (6)",
+    "answer": "PLANTA",
+    "mechanism": "double",
+    "definition": "vegetal",
+    "explanation": "[\"Definición: «vegetal».\", \"Doble definición: una PLANTA es un vegetal y también la parte de abajo del pie.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 78,
+   "date": "2027-01-09",
+   "clue": {
+    "clue_text": "Fruta del bosque y nota: color violeta (6)",
+    "answer": "MORADO",
+    "mechanism": "charade",
+    "definition": "color violeta",
+    "explanation": "[\"Definición: «color violeta».\", \"«Fruta del bosque» → MORA. «nota» → DO.\", \"Se unen MORA + DO = MORADO.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?",
+   "weekend": [
+    {
+     "clue_text": "Pared desarmada: papá (5)",
+     "answer": "PADRE",
+     "mechanism": "anagram",
+     "definition": "papá",
+     "explanation": "[\"Definición: «papá».\", \"«desarmada» indica anagrama: PARED reordenado da PADRE.\"]"
+    },
+    {
+     "clue_text": "La del río o la de todos los días (9)",
+     "answer": "CORRIENTE",
+     "mechanism": "double",
+     "definition": "la del río",
+     "explanation": "[\"Definición: «la del río».\", \"Doble definición: la CORRIENTE del río y lo CORRIENTE, lo de todos los días.\"]"
+    }
+   ]
+  },
+  {
+   "n": 79,
+   "date": "2027-01-10",
+   "clue": {
+    "clue_text": "Abre la cerradura o la aplica el luchador (5)",
+    "answer": "LLAVE",
+    "mechanism": "double",
+    "definition": "abre la cerradura",
+    "explanation": "[\"Definición: «abre la cerradura».\", \"Doble definición: la LLAVE abre la cerradura y también es la toma que aplica el luchador.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?",
+   "weekend_solutions": [
+    {
+     "clue_text": "Pared desarmada: papá (5)",
+     "answer": "PADRE",
+     "mechanism": "anagram",
+     "definition": "papá",
+     "explanation": "[\"Definición: «papá».\", \"«desarmada» indica anagrama: PARED reordenado da PADRE.\"]"
+    },
+    {
+     "clue_text": "La del río o la de todos los días (9)",
+     "answer": "CORRIENTE",
+     "mechanism": "double",
+     "definition": "la del río",
+     "explanation": "[\"Definición: «la del río».\", \"Doble definición: la CORRIENTE del río y lo CORRIENTE, lo de todos los días.\"]"
+    }
+   ]
+  },
+  {
+   "n": 80,
+   "date": "2027-01-11",
+   "clue": {
+    "clue_text": "Astro y años vividos: estar sin compañía (7)",
+    "answer": "SOLEDAD",
+    "mechanism": "charade",
+    "definition": "estar sin compañía",
+    "explanation": "[\"Definición: «estar sin compañía».\", \"«Astro» → SOL. «años vividos» → EDAD.\", \"Se unen SOL + EDAD = SOLEDAD.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 81,
+   "date": "2027-01-12",
+   "clue": {
+    "clue_text": "Cae del árbol o se escribe en el cuaderno (4)",
+    "answer": "HOJA",
+    "mechanism": "double",
+    "definition": "cae del árbol",
+    "explanation": "[\"Definición: «cae del árbol».\", \"Doble definición: la HOJA cae del árbol y también es la del cuaderno donde se escribe.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 82,
+   "date": "2027-01-13",
+   "clue": {
+    "clue_text": "Lecho y dios egipcio: saca fotos (6)",
+    "answer": "CAMARA",
+    "mechanism": "charade",
+    "definition": "saca fotos",
+    "explanation": "[\"Definición: «saca fotos».\", \"«Lecho» → CAMA. «dios egipcio» → RA.\", \"Se unen CAMA + RA = CÁMARA.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 83,
+   "date": "2027-01-14",
+   "clue": {
+    "clue_text": "Batería o montón de cosas (4)",
+    "answer": "PILA",
+    "mechanism": "double",
+    "definition": "batería",
+    "explanation": "[\"Definición: «batería».\", \"Doble definición: una PILA es una batería y también un montón de cosas apiladas.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  }
+ ]
+}
