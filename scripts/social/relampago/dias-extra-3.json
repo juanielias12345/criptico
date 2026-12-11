@@ -1,0 +1,304 @@
+{
+ "days": [
+  {
+   "n": 84,
+   "date": "2027-01-15",
+   "clue": {
+    "clue_text": "Fruto seco o bulto del cuello (4)",
+    "answer": "NUEZ",
+    "mechanism": "double",
+    "definition": "fruto seco",
+    "explanation": "[\"Definición: «fruto seco».\", \"Doble definición: la NUEZ es un fruto seco y también el bulto del cuello (la nuez de Adán).\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 85,
+   "date": "2027-01-16",
+   "clue": {
+    "clue_text": "Océano y bebida del pirata: color de la tierra (6)",
+    "answer": "MARRON",
+    "mechanism": "charade",
+    "definition": "color de la tierra",
+    "explanation": "[\"Definición: «color de la tierra».\", \"«Océano» → MAR. «bebida del pirata» → RON.\", \"Se unen MAR + RON = MARRÓN.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?",
+   "weekend": [
+    {
+     "clue_text": "Luz de cera o tela del barco (4)",
+     "answer": "VELA",
+     "mechanism": "double",
+     "definition": "luz de cera",
+     "explanation": "[\"Definición: «luz de cera».\", \"Doble definición: la VELA de cera y la VELA del barco.\"]"
+    },
+    {
+     "clue_text": "Ramo revuelto: la ciudad eterna (4)",
+     "answer": "ROMA",
+     "mechanism": "anagram",
+     "definition": "la ciudad eterna",
+     "explanation": "[\"Definición: «la ciudad eterna».\", \"«revuelto» indica anagrama: RAMO reordenado da ROMA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 86,
+   "date": "2027-01-17",
+   "clue": {
+    "clue_text": "Asiento de la plaza o lugar para guardar dinero (5)",
+    "answer": "BANCO",
+    "mechanism": "double",
+    "definition": "asiento de la plaza",
+    "explanation": "[\"Definición: «asiento de la plaza».\", \"Doble definición: el BANCO de la plaza para sentarse y el BANCO donde se guarda el dinero.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy",
+   "weekend_solutions": [
+    {
+     "clue_text": "Luz de cera o tela del barco (4)",
+     "answer": "VELA",
+     "mechanism": "double",
+     "definition": "luz de cera",
+     "explanation": "[\"Definición: «luz de cera».\", \"Doble definición: la VELA de cera y la VELA del barco.\"]"
+    },
+    {
+     "clue_text": "Ramo revuelto: la ciudad eterna (4)",
+     "answer": "ROMA",
+     "mechanism": "anagram",
+     "definition": "la ciudad eterna",
+     "explanation": "[\"Definición: «la ciudad eterna».\", \"«revuelto» indica anagrama: RAMO reordenado da ROMA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 87,
+   "date": "2027-01-18",
+   "clue": {
+    "clue_text": "Rostro y verdura: lleva la casa a cuestas (7)",
+    "answer": "CARACOL",
+    "mechanism": "charade",
+    "definition": "lleva la casa a cuestas",
+    "explanation": "[\"Definición: «lleva la casa a cuestas».\", \"«Rostro» → CARA. «verdura» → COL.\", \"Se unen CARA + COL = CARACOL.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 88,
+   "date": "2027-01-19",
+   "clue": {
+    "clue_text": "Roma revuelta: sentimiento del corazón (4)",
+    "answer": "AMOR",
+    "mechanism": "anagram",
+    "definition": "sentimiento del corazón",
+    "explanation": "[\"Definición: «sentimiento del corazón».\", \"«revuelta» indica anagrama: ROMA reordenado da AMOR.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 89,
+   "date": "2027-01-20",
+   "clue": {
+    "clue_text": "Fila de espera o pegamento (4)",
+    "answer": "COLA",
+    "mechanism": "double",
+    "definition": "fila de espera",
+    "explanation": "[\"Definición: «fila de espera».\", \"Doble definición: la COLA es la fila para esperar y también el pegamento.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 90,
+   "date": "2027-01-21",
+   "clue": {
+    "clue_text": "Astro y cubo con puntos: el que va a la guerra (7)",
+    "answer": "SOLDADO",
+    "mechanism": "charade",
+    "definition": "el que va a la guerra",
+    "explanation": "[\"Definición: «el que va a la guerra».\", \"«Astro» → SOL. «cubo con puntos» → DADO.\", \"Se unen SOL + DADO = SOLDADO.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 91,
+   "date": "2027-01-22",
+   "clue": {
+    "clue_text": "Idioma o músculo de la boca (6)",
+    "answer": "LENGUA",
+    "mechanism": "double",
+    "definition": "idioma",
+    "explanation": "[\"Definición: «idioma».\", \"Doble definición: LENGUA es el idioma y también el músculo de la boca.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 92,
+   "date": "2027-01-23",
+   "clue": {
+    "clue_text": "Da vueltas y astro: flor amarilla (7)",
+    "answer": "GIRASOL",
+    "mechanism": "charade",
+    "definition": "flor amarilla",
+    "explanation": "[\"Definición: «flor amarilla».\", \"«Da vueltas» → GIRA. «astro» → SOL.\", \"Se unen GIRA + SOL = GIRASOL.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy",
+   "weekend": [
+    {
+     "clue_text": "Sacerdote o sanación (4)",
+     "answer": "CURA",
+     "mechanism": "double",
+     "definition": "sacerdote",
+     "explanation": "[\"Definición: «sacerdote».\", \"Doble definición: el CURA es el sacerdote y la CURA es la sanación.\"]"
+    },
+    {
+     "clue_text": "Atrae, revuelto: deber de la escuela (5)",
+     "answer": "TAREA",
+     "mechanism": "anagram",
+     "definition": "deber de la escuela",
+     "explanation": "[\"Definición: «deber de la escuela».\", \"«revuelto» indica anagrama: ATRAE reordenado da TAREA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 93,
+   "date": "2027-01-24",
+   "clue": {
+    "clue_text": "Tapas revueltas: comida italiana (5)",
+    "answer": "PASTA",
+    "mechanism": "anagram",
+    "definition": "comida italiana",
+    "explanation": "[\"Definición: «comida italiana».\", \"«revueltas» indica anagrama: TAPAS reordenado da PASTA.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?",
+   "weekend_solutions": [
+    {
+     "clue_text": "Sacerdote o sanación (4)",
+     "answer": "CURA",
+     "mechanism": "double",
+     "definition": "sacerdote",
+     "explanation": "[\"Definición: «sacerdote».\", \"Doble definición: el CURA es el sacerdote y la CURA es la sanación.\"]"
+    },
+    {
+     "clue_text": "Atrae, revuelto: deber de la escuela (5)",
+     "answer": "TAREA",
+     "mechanism": "anagram",
+     "definition": "deber de la escuela",
+     "explanation": "[\"Definición: «deber de la escuela».\", \"«revuelto» indica anagrama: ATRAE reordenado da TAREA.\"]"
+    }
+   ]
+  },
+  {
+   "n": 94,
+   "date": "2027-01-25",
+   "clue": {
+    "clue_text": "Felino o herramienta para levantar el auto (4)",
+    "answer": "GATO",
+    "mechanism": "double",
+    "definition": "felino",
+    "explanation": "[\"Definición: «felino».\", \"Doble definición: el GATO es el felino y también la herramienta para levantar el auto.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 95,
+   "date": "2027-01-26",
+   "clue": {
+    "clue_text": "Pequeña bahía y océano: molusco con tinta (7)",
+    "answer": "CALAMAR",
+    "mechanism": "charade",
+    "definition": "molusco con tinta",
+    "explanation": "[\"Definición: «molusco con tinta».\", \"«Pequeña bahía» → CALA. «océano» → MAR.\", \"Se unen CALA + MAR = CALAMAR.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 96,
+   "date": "2027-01-27",
+   "clue": {
+    "clue_text": "Grupo musical o franja (5)",
+    "answer": "BANDA",
+    "mechanism": "double",
+    "definition": "grupo musical",
+    "explanation": "[\"Definición: «grupo musical».\", \"Doble definición: la BANDA es un grupo de músicos y también una franja o tira.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?"
+  },
+  {
+   "n": 97,
+   "date": "2027-01-28",
+   "clue": {
+    "clue_text": "Orilla y negación: estación del calor (6)",
+    "answer": "VERANO",
+    "mechanism": "charade",
+    "definition": "estación del calor",
+    "explanation": "[\"Definición: «estación del calor».\", \"«Orilla» → VERA (a la vera del río). «negación» → NO.\", \"Se unen VERA + NO = VERANO.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?"
+  },
+  {
+   "n": 98,
+   "date": "2027-01-29",
+   "clue": {
+    "clue_text": "Calor agitado: arrecife marino (5)",
+    "answer": "CORAL",
+    "mechanism": "anagram",
+    "definition": "arrecife marino",
+    "explanation": "[\"Definición: «arrecife marino».\", \"«agitado» indica anagrama: CALOR reordenado da CORAL.\"]"
+   },
+   "video_title": "Así se resuelve el críptico de hoy"
+  },
+  {
+   "n": 99,
+   "date": "2027-01-30",
+   "clue": {
+    "clue_text": "Herramienta con dientes o cadena de montañas (6)",
+    "answer": "SIERRA",
+    "mechanism": "double",
+    "definition": "herramienta con dientes",
+    "explanation": "[\"Definición: «herramienta con dientes».\", \"Doble definición: la SIERRA es la herramienta para cortar y también una cadena de montañas.\"]"
+   },
+   "video_title": "¿Lo sacás antes que termine el video?",
+   "weekend": [
+    {
+     "clue_text": "Resorte o lugar del puerto (6)",
+     "answer": "MUELLE",
+     "mechanism": "double",
+     "definition": "resorte",
+     "explanation": "[\"Definición: «resorte».\", \"Doble definición: el MUELLE es un resorte y también el lugar del puerto donde atracan los barcos.\"]"
+    },
+    {
+     "clue_text": "Sopa revuelta: lo da el que camina (4)",
+     "answer": "PASO",
+     "mechanism": "anagram",
+     "definition": "lo da el que camina",
+     "explanation": "[\"Definición: «lo da el que camina».\", \"«revuelta» indica anagrama: SOPA reordenado da PASO.\"]"
+    }
+   ]
+  },
+  {
+   "n": 100,
+   "date": "2027-01-31",
+   "clue": {
+    "clue_text": "Hogaza y estatura: la de tu celular (8)",
+    "answer": "PANTALLA",
+    "mechanism": "charade",
+    "definition": "la de tu celular",
+    "explanation": "[\"Definición: «la de tu celular».\", \"«Hogaza» → PAN. «estatura» → TALLA.\", \"Se unen PAN + TALLA = PANTALLA.\"]"
+   },
+   "video_title": "¿Sacaste el críptico de hoy?",
+   "weekend_solutions": [
+    {
+     "clue_text": "Resorte o lugar del puerto (6)",
+     "answer": "MUELLE",
+     "mechanism": "double",
+     "definition": "resorte",
+     "explanation": "[\"Definición: «resorte».\", \"Doble definición: el MUELLE es un resorte y también el lugar del puerto donde atracan los barcos.\"]"
+    },
+    {
+     "clue_text": "Sopa revuelta: lo da el que camina (4)",
+     "answer": "PASO",
+     "mechanism": "anagram",
+     "definition": "lo da el que camina",
+     "explanation": "[\"Definición: «lo da el que camina».\", \"«revuelta» indica anagrama: SOPA reordenado da PASO.\"]"
+    }
+   ]
+  }
+ ]
+}
