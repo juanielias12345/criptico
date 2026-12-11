@@ -1042,3 +1042,7 @@ dialog::backdrop { background: var(--scrim); }
 .rail-plus h2 .plus-badge { margin-left: 0; }
 .rail-plus p { margin-bottom: var(--s-3); }
 @media (max-width: 400px) { .plus-pill .pill-extra { display: none; } }
+
+/* Compartir resultado al terminar un críptico */
+.share-cta { margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--line, currentColor); border-radius: 6px; }
+.share-cta-lead { margin: 0 0 var(--s-2); font-weight: 600; }
