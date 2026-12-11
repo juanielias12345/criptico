@@ -528,15 +528,35 @@
       } catch (e) { st.feedback = { cls: 'error', text: t('error_generic') }; render(); }
     }
 
+    function shareData() {
+      const daily = kind === 'daily';
+      const base = daily ? location.origin + route('daily') : location.origin + route('clue', '/' + st.clue.slug);
+      const url = base + (base.includes('?') ? '&' : '?') + 'utm_source=share&utm_medium=' + (daily ? 'daily' : 'clue');
+      const d = new Date();
+      const head = daily ? t('shared_daily', { date: String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'), site: BOOT.site }) : t('shared_text', { site: BOOT.site });
+      const wrong = Math.max(0, (st.attempts || 0) - (st.solved ? 1 : 0));
+      const row = '💡'.repeat(Math.min(st.hintsUsed || 0, 5)) + '❌'.repeat(Math.min(wrong, 8)) + (st.solved ? '✅' : '🔎');
+      const verdict = st.solved ? t(st.hintsUsed || wrong ? 'shared_solved' : 'shared_clean') : t('shared_failed');
+      const text = head + '\n«' + st.clue.clue + '»\n' + row + ' ' + verdict + '\n' + t(daily ? 'shared_dare_daily' : 'shared_dare');
+      return { text, url };
+    }
+
     async function share() {
-      const url = location.origin + route('clue', '/' + st.clue.slug);
-      const head = kind === 'daily' ? t('shared_daily', { date: new Date().toISOString().slice(0, 10), site: BOOT.site }) : t('shared_text', { site: BOOT.site });
-      const line = (st.solved ? '✅' : '🔎') + ' ' + t('attempts') + ': ' + st.attempts + ' · ' + t('hints_used') + ': ' + st.hintsUsed;
-      const text = head + '\n«' + st.clue.clue + '»\n' + line;
+      const { text, url } = shareData();
+      uiEvent('share_' + (kind === 'daily' ? 'daily' : 'clue'));
       try {
         if (navigator.share) await navigator.share({ text, url });
         else { await navigator.clipboard.writeText(text + '\n' + url); toast(t('copied')); }
       } catch (e) { /* cancelado */ }
+    }
+
+    function shareBlock() {
+      const { text, url } = shareData();
+      return el('div', { class: 'share-cta' },
+        el('p', { class: 'share-cta-lead', text: t(kind === 'daily' ? 'share_lead_daily' : 'share_lead') }),
+        el('div', { class: 'share-row' },
+          el('button', { class: 'btn primary', type: 'button', id: 'share-main', onclick: share }, svg(IC.share), t('share_result')),
+          el('a', { class: 'btn', id: 'share-wa', href: 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), target: '_blank', rel: 'noopener', onclick: () => uiEvent('share_whatsapp') }, 'WhatsApp')));
     }
 
     function report() {
@@ -826,6 +846,7 @@
           c.origin === 'generated' ? el('p', { class: 'attribution' }, t('gen_by') + ' · ', el('a', { href: route('credits'), text: t('gen_sources') })) : null,
           c.author && c.origin === 'community' ? el('p', { class: 'attribution', text: t('by') + ' ' + c.author }) : null);
         sheet.append(sol);
+        sheet.append(shareBlock());
         const ns = await nextStepCard();
         sheet.append(el('div', { class: 'next-row' },
           el('button', { class: 'btn primary', type: 'button', id: 'next-btn', onclick: next }, t('next'), el('span', { class: 'arrow', 'aria-hidden': 'true', text: '→' })),
