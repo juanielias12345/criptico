@@ -237,3 +237,22 @@ Textos (Instagram reel, Facebook reel, TikTok y YouTube Short). Los dos primeros
 - **s2:** «¿Se te cortó la racha? 🛡️ Con Plus la recuperás: hasta 2 días por mes protegidos. Probalo 7 días gratis en playcripticos.com/es/plus».
 
 En la imagen de las 09:00 de Instagram, el llamado a Plus cambia a «Plus Fundador: un solo pago, para siempre (quedan pocos lugares)» hasta el 15/1.
+
+## 10. Calendario 1–14/1 (programado el 11/12)
+
+174 publicaciones en Metricool (Instagram 64, Facebook 46, TikTok 32, YouTube 32). Datos: `data/social/semanas-01-01.json`, generado con `scripts/social/relampago/calendario-4.py`; las piezas están en el commit 058e454.
+
+- **Cambio por la medición de diciembre:** el video de las 18:00 pasa de 16 s a 8 s (`dNN/video8.mp4`). Con eso, todos los videos del calendario duran 8 s.
+- **Horarios de cada día:**
+  - 09:00: imagen en Instagram, con el llamado a Plus Fundador.
+  - 09:30: imagen en Facebook.
+  - Relámpago: TikTok y YouTube a las 10:00, Instagram a las 12:30 y Facebook a las 12:45.
+  - 18:00: video de 8 s en TikTok.
+  - 21:00: reel en Instagram y en YouTube. 21:05: historia con la solución. 21:15: reel en Facebook.
+- **Fin de semana:** dos crípticos el sábado a las 12:00 y sus soluciones en historia el domingo a las 12:00.
+- **Relámpago r43–r56:** rotan los cuatro ganchos A/B/C/D. El ganador se mide con los datos del 18–31/12.
+- **Nivel Plus a las 16:00 en las cuatro redes:**
+  - p13 (3/1) y p14 (7/1): Fundador.
+  - p15 (10/1): racha protegida.
+  - p16 (14/1): «Plus Fundador cierra mañana».
+- **Pendiente:** no hay nada programado después del 14/1. La oferta Fundador termina el 15/1, así que el calendario del 15/1 en adelante tiene que usar el llamado a la prueba de 7 días o a la oferta que siga.
