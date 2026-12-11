@@ -528,6 +528,17 @@
       } catch (e) { st.feedback = { cls: 'error', text: t('error_generic') }; render(); }
     }
 
+    // Racha del diario en este navegador (sin lecturas extra a la base): días UTC con el diario resuelto.
+    function dailyStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      let days = [];
+      try { days = JSON.parse(localStorage.getItem('pc_daily_days') || '[]'); } catch (e) { /* sin almacenamiento */ }
+      if (st.solved && !days.includes(today)) { days.push(today); days = days.slice(-60); try { localStorage.setItem('pc_daily_days', JSON.stringify(days)); } catch (e) { /* lleno */ } }
+      const set = new Set(days); let n = 0; const d = new Date(today + 'T00:00:00Z');
+      while (set.has(d.toISOString().slice(0, 10))) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+      return n;
+    }
+
     function shareData() {
       const daily = kind === 'daily';
       const base = daily ? location.origin + route('daily') : location.origin + route('clue', '/' + st.clue.slug);
@@ -537,7 +548,8 @@
       const wrong = Math.max(0, (st.attempts || 0) - (st.solved ? 1 : 0));
       const row = '💡'.repeat(Math.min(st.hintsUsed || 0, 5)) + '❌'.repeat(Math.min(wrong, 8)) + (st.solved ? '✅' : '🔎');
       const verdict = st.solved ? t(st.hintsUsed || wrong ? 'shared_solved' : 'shared_clean') : t('shared_failed');
-      const text = head + '\n«' + st.clue.clue + '»\n' + row + ' ' + verdict + '\n' + t(daily ? 'shared_dare_daily' : 'shared_dare');
+      const streak = daily ? dailyStreak() : 0;
+      const text = head + '\n«' + st.clue.clue + '»\n' + row + ' ' + verdict + (streak > 1 ? '\n' + t('shared_streak', { n: streak }) : '') + '\n' + t(daily ? 'shared_dare_daily' : 'shared_dare');
       return { text, url };
     }
 
@@ -556,7 +568,8 @@
         el('p', { class: 'share-cta-lead', text: t(kind === 'daily' ? 'share_lead_daily' : 'share_lead') }),
         el('div', { class: 'share-row' },
           el('button', { class: 'btn primary', type: 'button', id: 'share-main', onclick: share }, svg(IC.share), t('share_result')),
-          el('a', { class: 'btn', id: 'share-wa', href: 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), target: '_blank', rel: 'noopener', onclick: () => uiEvent('share_whatsapp') }, 'WhatsApp')));
+          el('a', { class: 'btn', id: 'share-wa', href: 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), target: '_blank', rel: 'noopener', onclick: () => uiEvent('share_whatsapp') }, 'WhatsApp'),
+          L === 'es' ? el('a', { class: 'btn quiet', id: 'share-duel', href: route('arena') + '?utm_source=share_duel', onclick: () => uiEvent('share_duel_click') }, 'Retar a un duelo') : null));
     }
 
     function report() {

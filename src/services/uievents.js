@@ -13,7 +13,7 @@ const CLIENT_KINDS = new Set([
   'daily_next_shown',        // al terminar el diario: cuándo llega el próximo
   'next_after_solve',        // «Otro críptico» después de resolver o revelar
   // Compartir el resultado al terminar (bloque destacado y botón de WhatsApp)
-  'share_daily', 'share_clue', 'share_whatsapp',
+  'share_daily', 'share_clue', 'share_whatsapp', 'share_duel_click',
   // Plus (docs/PLUS.md): invitación al resolver, prueba gratis del día y botones de pago
   'plus_upsell_shown', 'plus_upsell_click', 'plus_upsell_dismiss',
   'plus_taste_start', 'plus_taste_done', 'plus_taste_click',
