@@ -256,3 +256,16 @@ En la imagen de las 09:00 de Instagram, el llamado a Plus cambia a «Plus Fundad
   - p15 (10/1): racha protegida.
   - p16 (14/1): «Plus Fundador cierra mañana».
 - **Pendiente:** no hay nada programado después del 14/1. La oferta Fundador termina el 15/1, así que el calendario del 15/1 en adelante tiene que usar el llamado a la prueba de 7 días o a la oferta que siga.
+
+## 11. Calendario 15–31/1 (programado el 11 y el 14/12)
+
+257 publicaciones en Metricool (Instagram 120, de las cuales 40 son reels de prueba; Facebook 57; TikTok 40; YouTube 40). Datos: `data/social/semanas-15-01.json`, generado con `scripts/social/relampago/calendario-5.py`; las piezas están en el commit 1d0c55d.
+
+- **Piezas nuevas:** diarios d84–d100, Relámpago r57–r73 y Nivel Plus p17–p22. Los horarios son los mismos de la sección 10.
+- **Fin de la oferta Fundador:** el 15/1 la imagen de las 09:00 y p17 dicen «Hoy es el último día de Plus Fundador». Desde el 16/1, el llamado pasa a «Probá Plus 7 días gratis, sin tarjeta: 10 crípticos extra por día, jugás sin límite y tu racha queda protegida».
+- **Nivel Plus a las 16:00:**
+  - p17 (15/1): cierre de Fundador.
+  - p18 (18/1), p20 (25/1) y p22 (31/1): prueba de 7 días.
+  - p19 (21/1) y p21 (28/1): racha protegida.
+- **Reels de prueba (pedido de juan, 14/12):** cada reel del feed de Instagram sale también como reel de prueba, con el mismo video y texto y a la misma hora. Esto aplica desde el 15/1; los calendarios anteriores no lo tienen.
+- **Pendiente:** no hay nada programado después del 31/1.

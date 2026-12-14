@@ -211,6 +211,44 @@
    }
   },
   {
+   "key": "r57-ig-prueba",
+   "date": "2027-01-15",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r57.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Dolor oculto esconde un ave que habla (4)», cuenta regresiva de 5 segundos, una ayuda y la solución LORO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-15T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Dolor oculto esconde un ave que habla (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r57-fb",
    "date": "2027-01-15",
    "time": "12:45",
@@ -321,6 +359,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p17-ig-prueba",
+   "date": "2027-01-15",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p17.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-15T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Extrae tapones: abre el vino (11)»\n\nDejá tu respuesta en los comentarios 👇\n\nHoy es el último día de Plus Fundador: un solo pago y Plus para siempre. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -498,6 +574,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d84-igr-prueba",
+   "date": "2027-01-15",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d84/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Fruto seco o bulto del cuello (4)», cuenta regresiva y la solución NUEZ explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-15T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Fruto seco o bulto del cuello (4)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -875,6 +989,44 @@
    }
   },
   {
+   "key": "r58-ig-prueba",
+   "date": "2027-01-16",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r58.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Nada al revés: el primer hombre (4)», cuenta regresiva de 5 segundos, una ayuda y la solución ADAN explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-16T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "La primera idea es la equivocada 🤔\n\n«Nada al revés: el primer hombre (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r58-fb",
    "date": "2027-01-16",
    "time": "12:45",
@@ -992,6 +1144,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d85-igr-prueba",
+   "date": "2027-01-16",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d85/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Océano y bebida del pirata: color de la tierra (6)», cuenta regresiva y la solución MARRON explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-16T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Océano y bebida del pirata: color de la tierra (6)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -1369,6 +1559,44 @@
    }
   },
   {
+   "key": "r59-ig-prueba",
+   "date": "2027-01-17",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r59.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Plata sin principio: envase de gaseosa (4)», cuenta regresiva de 5 segundos, una ayuda y la solución LATA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-17T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Si lo sacás, comentá «fácil» 👇\n\n«Plata sin principio: envase de gaseosa (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r59-fb",
    "date": "2027-01-17",
    "time": "12:45",
@@ -1486,6 +1714,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d86-igr-prueba",
+   "date": "2027-01-17",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d86/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Asiento de la plaza o lugar para guardar dinero (5)», cuenta regresiva y la solución BANCO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-17T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Así se resuelve el críptico de hoy 🧩\n\n«Asiento de la plaza o lugar para guardar dinero (5)» ¿Lo sacás en 5 segundos? Jugá más en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -1824,6 +2090,44 @@
    }
   },
   {
+   "key": "r60-ig-prueba",
+   "date": "2027-01-18",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r60.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Casa poblada esconde un anfibio (4)», cuenta regresiva de 5 segundos, una ayuda y la solución SAPO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-18T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Casa poblada esconde un anfibio (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r60-fb",
    "date": "2027-01-18",
    "time": "12:45",
@@ -1934,6 +2238,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p18-ig-prueba",
+   "date": "2027-01-18",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p18.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-18T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Calcetín y satélite: bollo con forma curva (9)»\n\nDejá tu respuesta en los comentarios 👇\n\nEn Plus tenés 10 así por día y jugás sin límite. Probalo 7 días gratis, sin tarjeta. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -2111,6 +2453,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d87-igr-prueba",
+   "date": "2027-01-18",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d87/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Rostro y verdura: lleva la casa a cuestas (7)», cuenta regresiva y la solución CARACOL explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-18T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Rostro y verdura: lleva la casa a cuestas (7)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -2449,6 +2829,44 @@
    }
   },
   {
+   "key": "r61-ig-prueba",
+   "date": "2027-01-19",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r61.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Lote revuelto: la del vestido (4)», cuenta regresiva de 5 segundos, una ayuda y la solución TELA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-19T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Tenés 5 segundos. Ni uno más ⏱️\n\n«Lote revuelto: la del vestido (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r61-fb",
    "date": "2027-01-19",
    "time": "12:45",
@@ -2566,6 +2984,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d88-igr-prueba",
+   "date": "2027-01-19",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d88/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Roma revuelta: sentimiento del corazón (4)», cuenta regresiva y la solución AMOR explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-19T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Roma revuelta: sentimiento del corazón (4)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -2904,6 +3360,44 @@
    }
   },
   {
+   "key": "r62-ig-prueba",
+   "date": "2027-01-20",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r62.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Oír al revés: corre hacia el mar (3)», cuenta regresiva de 5 segundos, una ayuda y la solución RIO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-20T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "La primera idea es la equivocada 🤔\n\n«Oír al revés: corre hacia el mar (3)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r62-fb",
    "date": "2027-01-20",
    "time": "12:45",
@@ -3021,6 +3515,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d89-igr-prueba",
+   "date": "2027-01-20",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d89/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Fila de espera o pegamento (4)», cuenta regresiva y la solución COLA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-20T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Así se resuelve el críptico de hoy 🧩\n\n«Fila de espera o pegamento (4)» ¿Lo sacás en 5 segundos? Jugá más en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -3359,6 +3891,44 @@
    }
   },
   {
+   "key": "r63-ig-prueba",
+   "date": "2027-01-21",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r63.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Zapato esconde un ave del estanque (4)», cuenta regresiva de 5 segundos, una ayuda y la solución PATO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-21T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Zapato esconde un ave del estanque (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r63-fb",
    "date": "2027-01-21",
    "time": "12:45",
@@ -3469,6 +4039,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p19-ig-prueba",
+   "date": "2027-01-21",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p19.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-21T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Uva seca y clima: entretenimiento (10)»\n\nDejá tu respuesta en los comentarios 👇\n\nCon Plus tu racha no se corta: si un día no jugás, se cubre sola. Probalo 7 días gratis, sin tarjeta. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -3646,6 +4254,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d90-igr-prueba",
+   "date": "2027-01-21",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d90/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Astro y cubo con puntos: el que va a la guerra (7)», cuenta regresiva y la solución SOLDADO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-21T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Astro y cubo con puntos: el que va a la guerra (7)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -3984,6 +4630,44 @@
    }
   },
   {
+   "key": "r64-ig-prueba",
+   "date": "2027-01-22",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r64.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Plomo sin principio: corte de carne (4)», cuenta regresiva de 5 segundos, una ayuda y la solución LOMO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-22T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Si lo sacás, comentá «fácil» 👇\n\n«Plomo sin principio: corte de carne (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r64-fb",
    "date": "2027-01-22",
    "time": "12:45",
@@ -4101,6 +4785,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d91-igr-prueba",
+   "date": "2027-01-22",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d91/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Idioma o músculo de la boca (6)», cuenta regresiva y la solución LENGUA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-22T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Idioma o músculo de la boca (6)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -4478,6 +5200,44 @@
    }
   },
   {
+   "key": "r65-ig-prueba",
+   "date": "2027-01-23",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r65.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Saca, revuelto: donde vivís (4)», cuenta regresiva de 5 segundos, una ayuda y la solución CASA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-23T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Tenés 5 segundos. Ni uno más ⏱️\n\n«Saca, revuelto: donde vivís (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r65-fb",
    "date": "2027-01-23",
    "time": "12:45",
@@ -4595,6 +5355,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d92-igr-prueba",
+   "date": "2027-01-23",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d92/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Da vueltas y astro: flor amarilla (7)», cuenta regresiva y la solución GIRASOL explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-23T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Así se resuelve el críptico de hoy 🧩\n\n«Da vueltas y astro: flor amarilla (7)» ¿Lo sacás en 5 segundos? Jugá más en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -4972,6 +5770,44 @@
    }
   },
   {
+   "key": "r66-ig-prueba",
+   "date": "2027-01-24",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r66.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Tome salsa: esconde un mueble (4)», cuenta regresiva de 5 segundos, una ayuda y la solución MESA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-24T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Tome salsa: esconde un mueble (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r66-fb",
    "date": "2027-01-24",
    "time": "12:45",
@@ -5089,6 +5925,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d93-igr-prueba",
+   "date": "2027-01-24",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d93/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Tapas revueltas: comida italiana (5)», cuenta regresiva y la solución PASTA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-24T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Tapas revueltas: comida italiana (5)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -5427,6 +6301,44 @@
    }
   },
   {
+   "key": "r67-ig-prueba",
+   "date": "2027-01-25",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r67.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Arroz al revés: animal astuto (5)», cuenta regresiva de 5 segundos, una ayuda y la solución ZORRA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-25T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "La primera idea es la equivocada 🤔\n\n«Arroz al revés: animal astuto (5)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r67-fb",
    "date": "2027-01-25",
    "time": "12:45",
@@ -5537,6 +6449,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p20-ig-prueba",
+   "date": "2027-01-25",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p20.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-25T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Pelota y canasto: deporte del aro (10)»\n\nDejá tu respuesta en los comentarios 👇\n\nEn Plus tenés 10 así por día y jugás sin límite. Probalo 7 días gratis, sin tarjeta. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -5714,6 +6664,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d94-igr-prueba",
+   "date": "2027-01-25",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d94/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Felino o herramienta para levantar el auto (4)», cuenta regresiva y la solución GATO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-25T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Felino o herramienta para levantar el auto (4)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -6052,6 +7040,44 @@
    }
   },
   {
+   "key": "r68-ig-prueba",
+   "date": "2027-01-26",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r68.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Bola sin principio: rompe en la playa (3)», cuenta regresiva de 5 segundos, una ayuda y la solución OLA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-26T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Si lo sacás, comentá «fácil» 👇\n\n«Bola sin principio: rompe en la playa (3)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r68-fb",
    "date": "2027-01-26",
    "time": "12:45",
@@ -6169,6 +7195,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d95-igr-prueba",
+   "date": "2027-01-26",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d95/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Pequeña bahía y océano: molusco con tinta (7)», cuenta regresiva y la solución CALAMAR explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-26T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Así se resuelve el críptico de hoy 🧩\n\n«Pequeña bahía y océano: molusco con tinta (7)» ¿Lo sacás en 5 segundos? Jugá más en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -6507,6 +7571,44 @@
    }
   },
   {
+   "key": "r69-ig-prueba",
+   "date": "2027-01-27",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r69.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Su vaso esconde una fruta de racimo (3)», cuenta regresiva de 5 segundos, una ayuda y la solución UVA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-27T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Su vaso esconde una fruta de racimo (3)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r69-fb",
    "date": "2027-01-27",
    "time": "12:45",
@@ -6624,6 +7726,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d96-igr-prueba",
+   "date": "2027-01-27",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d96/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Grupo musical o franja (5)», cuenta regresiva y la solución BANDA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-27T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Grupo musical o franja (5)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -6962,6 +8102,44 @@
    }
   },
   {
+   "key": "r70-ig-prueba",
+   "date": "2027-01-28",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r70.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Roca revuelta: lo usa el que tira flechas (4)», cuenta regresiva de 5 segundos, una ayuda y la solución ARCO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-28T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Tenés 5 segundos. Ni uno más ⏱️\n\n«Roca revuelta: lo usa el que tira flechas (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r70-fb",
    "date": "2027-01-28",
    "time": "12:45",
@@ -7072,6 +8250,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p21-ig-prueba",
+   "date": "2027-01-28",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p21.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-28T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Brinca cerros: insecto verde (11)»\n\nDejá tu respuesta en los comentarios 👇\n\nCon Plus tu racha no se corta: si un día no jugás, se cubre sola. Probalo 7 días gratis, sin tarjeta. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -7249,6 +8465,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d97-igr-prueba",
+   "date": "2027-01-28",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d97/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Orilla y negación: estación del calor (6)», cuenta regresiva y la solución VERANO explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-28T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Orilla y negación: estación del calor (6)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -7587,6 +8841,44 @@
    }
   },
   {
+   "key": "r71-ig-prueba",
+   "date": "2027-01-29",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r71.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Rama al revés: querer mucho (4)», cuenta regresiva de 5 segundos, una ayuda y la solución AMAR explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-29T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "La primera idea es la equivocada 🤔\n\n«Rama al revés: querer mucho (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r71-fb",
    "date": "2027-01-29",
    "time": "12:45",
@@ -7704,6 +8996,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d98-igr-prueba",
+   "date": "2027-01-29",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d98/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Calor agitado: arrecife marino (5)», cuenta regresiva y la solución CORAL explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-29T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Así se resuelve el críptico de hoy 🧩\n\n«Calor agitado: arrecife marino (5)» ¿Lo sacás en 5 segundos? Jugá más en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -8081,6 +9411,44 @@
    }
   },
   {
+   "key": "r72-ig-prueba",
+   "date": "2027-01-30",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r72.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Súper alto esconde una fruta (4)», cuenta regresiva de 5 segundos, una ayuda y la solución PERA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-30T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Está escondido en la frase. ¿Lo ves? 👀\n\n«Súper alto esconde una fruta (4)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r72-fb",
    "date": "2027-01-30",
    "time": "12:45",
@@ -8198,6 +9566,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d99-igr-prueba",
+   "date": "2027-01-30",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d99/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Herramienta con dientes o cadena de montañas (6)», cuenta regresiva y la solución SIERRA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-30T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Lo sacás antes que termine el video? 🧩\n\n«Herramienta con dientes o cadena de montañas (6)» ¿Lo sacás en 5 segundos? Hay uno nuevo cada día en playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -8575,6 +9981,44 @@
    }
   },
   {
+   "key": "r73-ig-prueba",
+   "date": "2027-01-31",
+   "time": "12:30",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/relampago/r73.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico «Hora sin principio: reza (3)», cuenta regresiva de 5 segundos, una ayuda y la solución ORA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-31T12:30:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Si lo sacás, comentá «fácil» 👇\n\n«Hora sin principio: reza (3)»\n\nUno nuevo cada día en playcripticos.com (enlace en la biografía).\n\n#críptico #acertijos #juegosdepalabras #juegosmentales #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
    "key": "r73-fb",
    "date": "2027-01-31",
    "time": "12:45",
@@ -8685,6 +10129,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "p22-ig-prueba",
+   "date": "2027-01-31",
+   "time": "16:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/plus/p22.mp4"
+    ],
+    "mediaAltText": [
+     "Video: críptico de nivel Plus con cuenta regresiva y solución."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-31T16:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "Nivel Plus 💎 ¿Lo sacás en 5 segundos?\n\n«Destapa envases: herramienta de cocina (9)»\n\nDejá tu respuesta en los comentarios 👇\n\nEn Plus tenés 10 así por día y jugás sin límite. Probalo 7 días gratis, sin tarjeta. En playcripticos.com/es/plus (link en el perfil)\n\n#críptico #acertijos #juegosdepalabras #playcripticos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }
@@ -8862,6 +10344,44 @@
     "instagramData": {
      "type": "REEL",
      "showReelOnFeed": true,
+     "isAiGenerated": false
+    }
+   }
+  },
+  {
+   "key": "d100-igr-prueba",
+   "date": "2027-01-31",
+   "time": "21:00",
+   "network": "instagram",
+   "kind": "TRIAL_REEL",
+   "info": {
+    "autoPublish": true,
+    "draft": false,
+    "descendants": [],
+    "firstCommentText": "",
+    "hasNotReadNotes": false,
+    "media": [
+     "https://raw.githubusercontent.com/juanielias12345/criptico/1d0c55d63016cf93dc3d90e23aa1823e586ef40a/public/social/d100/video8.mp4"
+    ],
+    "mediaAltText": [
+     "Video de 8 segundos: el críptico del día «Hogaza y estatura: la de tu celular (8)», cuenta regresiva y la solución PANTALLA explicada."
+    ],
+    "providers": [
+     {
+      "network": "instagram"
+     }
+    ],
+    "publicationDate": {
+     "dateTime": "2027-01-31T21:00:00",
+     "timezone": "America/Buenos_Aires"
+    },
+    "shortener": false,
+    "smartLinkData": {
+     "ids": []
+    },
+    "text": "¿Sacaste el críptico de hoy? 🧩\n\n«Hogaza y estatura: la de tu celular (8)» ¿Lo sacás en 5 segundos? ¿Te animás a otro? playcripticos.com #críptico #juegosdepalabras #acertijos",
+    "instagramData": {
+     "type": "TRIAL_REEL",
      "isAiGenerated": false
     }
    }

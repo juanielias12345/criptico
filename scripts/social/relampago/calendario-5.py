@@ -3,6 +3,7 @@
 #  - Plus Fundador cierra el 15/1: ese día el llamado dice «último día»; desde el 16/1 el llamado es la
 #    prueba gratis de 7 días sin tarjeta (10 crípticos extra por día y racha protegida).
 #  - Relámpago r57–r73 (serie-5.json): gancho A en palabras ocultas, B inversión, C quitar letra, D anagrama.
+#  - Cada reel de Instagram se duplica como reel de prueba (TRIAL_REEL) a la misma hora (pedido de juan, 14/12).
 #  - Nivel Plus p17–p22 (plus-serie-6.json); cada pieza trae su campaña (fundador, prueba o racha).
 import json, sys
 SHA = sys.argv[1]
@@ -32,6 +33,9 @@ def add(key, date, time, net, kind, text, media, alt, title=None, own=False):
     if net == 'youtube': info['youtubeData'] = {'title': title, 'type': 'short', 'privacy': 'public', 'madeForKids': False,
             'category': 'EDUCATION', 'isAiGeneratedContent': False, 'tags': ['críptico', 'juegos de palabras', 'acertijos', 'crucigrama']}
     posts.append({'key': key, 'date': date, 'time': time, 'network': net, 'kind': kind, 'info': info})
+    if net == 'instagram' and kind == 'REEL':   # juan 14/12: cada reel del feed sale también como reel de prueba, a la misma hora
+        t = json.loads(json.dumps(info)); t['instagramData'] = {'type': 'TRIAL_REEL', 'isAiGenerated': False}
+        posts.append({'key': key + '-prueba', 'date': date, 'time': time, 'network': net, 'kind': 'TRIAL_REEL', 'info': t})
 
 HOOK = ['Críptico del día 🧩', 'Hoy toca este 🧩', 'El de hoy tiene una trampa linda 🧩', 'Para arrancar el día 🧩', 'Uno para el café 🧩', 'El críptico de hoy 🧩']
 ASK = ['¿Lo sacás?', '¿Cuánto tardás?', '¿Lo ves?', '¿Te animás?', '¿Sale en un minuto?']
