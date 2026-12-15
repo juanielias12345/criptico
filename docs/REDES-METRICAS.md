@@ -267,5 +267,5 @@ En la imagen de las 09:00 de Instagram, el llamado a Plus cambia a «Plus Fundad
   - p17 (15/1): cierre de Fundador.
   - p18 (18/1), p20 (25/1) y p22 (31/1): prueba de 7 días.
   - p19 (21/1) y p21 (28/1): racha protegida.
-- **Reels de prueba (pedido de juan, 14/12):** cada reel del feed de Instagram sale también como reel de prueba, con el mismo video y texto y a la misma hora. Esto aplica desde el 15/1; los calendarios anteriores no lo tienen.
+- **Reels de prueba (pedido de juan, 14/12):** cada reel del feed de Instagram sale también como reel de prueba, con el mismo video y texto y a la misma hora. Desde el 15/1 viene incluido en el calendario. El 15/12 se sumaron 71 reels de prueba a los reels del feed ya programados entre el 15/12 (desde la franja de las 12:30) y el 14/1, así que desde el 15/12 todos los reels del feed tienen su copia de prueba.
 - **Pendiente:** no hay nada programado después del 31/1.
