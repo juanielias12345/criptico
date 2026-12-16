@@ -63,7 +63,7 @@
       const plan = card.dataset.plan;
       const slot = card.querySelector('.plan-cta');
       const info = st.plans[plan];
-      if (plan === 'founder' && (!info || !info.available)) { card.remove(); continue; }
+      if (plan === 'founder' && (!info || !info.available)) { card.remove(); if (wanted === 'founder') toast('La oferta Fundador ya cerró. Podés seguir con el plan anual.'); continue; }
       if (!info || !info.available) { slot.replaceChildren(el('button', { class: 'btn', type: 'button', disabled: true, text: 'Muy pronto' })); continue; }
       if (!me) { slot.replaceChildren(el('a', { class: 'btn primary', href: route('account') + '?plan=' + plan + '&next=' + encodeURIComponent(location.pathname), text: plan === 'founder' ? 'Quiero ser Fundador' : plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual' }),
         el('p', { class: 'small muted', text: 'Primero creás tu cuenta gratis (un minuto) y seguís directo al pago.' })); continue; }

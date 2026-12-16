@@ -133,9 +133,19 @@ Desde diciembre de 2026, quien no tiene Plus juega **8 crípticos distintos por 
   - cuenta que no usó la prueba: el mismo botón la activa ahí mismo y sigue jugando;
   - cuenta que ya la usó: «Desde USD 1,50/mes →» lleva a los planes.
 - Medición: contadores `plus_limit_shown` y `plus_limit_click` en el embudo de Plus del panel.
-- Desde el 16/12/2026 el muro es una página de venta: «Usaste 8 de 8 crípticos gratis de hoy» con su barra, y mientras la oferta Fundador esté abierta (`growth.founder_*` y producto en Polar) una tarjeta «Pagás una vez, jugás para siempre: USD 19» con los lugares que quedan, la fecha de cierre y el botón «Quiero ser Fundador» (con cuenta abre el pago; sin cuenta, registro con la prueba y vuelta a /plus). La prueba de 7 días queda debajo como «¿Preferís probar primero?». `/api/game/start` suma `notice.founder` al aviso `free_limit`. Contador nuevo: `plus_limit_founder_click`.
+- Desde el 16/12/2026 el muro es una página de venta: «Usaste 8 de 8 crípticos gratis de hoy» con su barra, y mientras la oferta Fundador esté abierta (`growth.founder_*` y producto en Polar) una tarjeta «Pagás una vez, jugás para siempre: USD 19» con los lugares que quedan, la fecha de cierre y el botón «Quiero ser Fundador» (con cuenta abre el pago; sin cuenta, desde el 16/12 lleva a `/es/cuenta?plan=founder` y, al crear la cuenta o entrar, abre el pago sin otro clic: PR #43). La prueba de 7 días queda debajo como «¿Preferís probar primero?». `/api/game/start` suma `notice.founder` al aviso `free_limit`. Contador nuevo: `plus_limit_founder_click`.
 - Sin cuenta, el límite va por navegador: borrar las cookies lo reinicia. Es una invitación, no una barrera de seguridad.
 
 ## Fin de la prueba: ventana con pago directo (16/12/2026)
 
 El último día de la prueba y hasta 14 días después de que termina, la primera página del día abre una ventana «Tu prueba de Plus terminó / termina hoy» con los beneficios y botones que abren el pago directo: Plus para siempre (Fundador, mientras esté abierta), anual y mensual. Una vez por día por navegador; «Ahora no» la cierra. Los otros días, y cuando faltan 2 días, sigue la barra fina, que ahora también tiene un botón de pago directo. Contadores: `plus_trial_offer_shown`, `plus_trial_offer_click`, `plus_trial_offer_dismiss`.
+
+### Cómo encajan el muro, el registro con pago y la ventana de fin de prueba (revisión 16/12/2026)
+
+1. Sin Plus juega 8 crípticos → muro de venta (`notice.free_limit`, con `notice.founder` si la oferta está abierta).
+2. «Quiero ser Fundador» sin cuenta → `/es/cuenta?plan=founder` → registro (incluye la prueba si `growth.plus_trial_on_signup`) → `/es/plus?plan=founder` abre el pago. Si la oferta cerró, aviso y quedan los planes. Con sesión abierta, `/es/cuenta?plan=…` va directo a `/es/plus?plan=…`.
+3. «Probalo gratis» → prueba de 7 días (con cuenta, al toque; sin cuenta, registro con `via=plus_trial`).
+4. Durante la prueba no hay límite ni muro. A 2 días del final: barra fina con pago directo. Último día y hasta 14 días después: ventana con los planes (una vez por día por navegador).
+5. Al pagar (suscripción o Fundador), `status().trial.active` pasa a falso y no se muestran más avisos.
+
+Los botones de pago de los avisos usan `plusCheckout()` en `public/js/app.js` (`/js/plus.js` tiene los suyos). El texto de lugares es igual en todos lados: «solo N lugares» mientras no se vendió ninguno y «quedan X de N» después.

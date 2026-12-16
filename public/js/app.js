@@ -767,9 +767,7 @@
         let fcta;
         if (n.logged_in) {
           fcta = el('button', { class: 'btn primary big', type: 'button', id: 'free-limit-founder', text: label, onclick: async () => {
-            uiEvent('plus_limit_founder_click'); uiEvent('plus_checkout_founder'); fcta.setAttribute('aria-busy', 'true');
-            try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan: 'founder' } }); location.href = r.url; }
-            catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); fcta.removeAttribute('aria-busy'); }
+            uiEvent('plus_limit_founder_click'); await plusCheckout('founder', fcta, err);
           } });
         } else {
           fcta = el('a', { class: 'btn primary big', id: 'free-limit-founder', text: label, onclick: () => uiEvent('plus_limit_founder_click'),
@@ -1095,6 +1093,8 @@
     // Cuenta nueva = prueba de Plus incluida (growth.plus_trial_on_signup), o pedida desde Plus.
     const g = await meta().then((m) => m.growth || {}).catch(() => ({}));
     const trialDays = g.plus_trial_days > 0 && (plusTrialVia || g.plus_trial_on_signup) ? g.plus_trial_days : 0;
+    // Ya tiene sesión (p. ej. una pestaña vieja con el botón sin cuenta): directo al pago.
+    if (me && buyPlan) { location.replace(route('plus') + '?plan=' + buyPlan); return; }
     if (me) {
       root.append(el('div', { class: 'auth-card' }, el('p', { class: 'serif', style: 'font-size:1.6rem', text: me.username }),
         el('div', { class: 'form-actions' }, el('a', { class: 'btn ink', href: route('profile'), text: t('nav_profile') }),
@@ -1166,7 +1166,7 @@
     };
     if (f && f.available) {
       const until = f.until ? new Date(f.until + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
-      opts.push(el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · quedan ${f.left} de ${f.slots} lugares`),
+      opts.push(el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · ${f.left < f.slots ? `quedan ${f.left} de ${f.slots} lugares` : `solo ${f.slots} lugares`}`),
         opt('founder', 'Plus para siempre', f.price, `Pagás una vez, jugás para siempre. Sin renovaciones.${until ? ' Solo hasta el ' + until + '.' : ''}`, 'primary big'));
     }
     if (st.plans && st.plans.yearly && st.plans.yearly.available) opts.push(opt('yearly', 'Anual', st.plans.yearly.price + '/año', 'Equivale a USD 1 por mes.', f && f.available ? 'ink' : 'primary big'));
