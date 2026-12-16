@@ -101,6 +101,10 @@ const HANDLERS = {
   async commercial_review(db) {
     return require('./growth').runCommercial(db);
   },
+  // Correo «Tu prueba de Plus terminó» (docs/EMAIL.md).
+  async trial_end_email(db, ctx) {
+    return require('./trial-email').sendDue(db, ctx.config || require('../config').loadConfig());
+  },
   async recover_stuck(db) {
     // Ejecuciones que quedaron "running" por una caída del proceso.
     const stale = new Date(Date.now() - LEASE_MINUTES * 60000).toISOString();

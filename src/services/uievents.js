@@ -32,7 +32,7 @@ const CLIENT_KINDS = new Set([
   // Límite diario del juego gratis (growth.free_daily_limit): aviso «Con Plus jugás ilimitado» y su botón
   'plus_limit_shown', 'plus_limit_click', 'plus_limit_founder_click', 'plus_trial_offer_shown', 'plus_trial_offer_click', 'plus_trial_offer_dismiss',
 ]);
-const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_signup|plus_trial_subscribed|plus_founder_paid|plus_streak_shield_used)$/;
+const SERVER_KINDS = /^(signup_(completed|completed_post_solve|error_[a-z_]{2,30})|plus_checkout_created|plus_subscribed|plus_trial_started|plus_trial_signup|plus_trial_subscribed|plus_founder_paid|plus_streak_shield_used|plus_trial_email_sent)$/;
 
 async function bump(db, kind, at = now()) {
   if (!CLIENT_KINDS.has(kind) && !SERVER_KINDS.test(kind)) return false;

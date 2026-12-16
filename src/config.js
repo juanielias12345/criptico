@@ -25,6 +25,8 @@ function loadConfig(env = process.env) {
     // Google AdSense: ID de editor (ca-pub-…) y, opcional, un bloque de anuncios manual. Ver docs/MONETIZACION.md.
     adsenseClient: /^ca-pub-\d{10,20}$/.test(env.ADSENSE_CLIENT || '') ? env.ADSENSE_CLIENT : '',
     adsenseSlot: /^\d{6,20}$/.test(env.ADSENSE_SLOT || '') ? env.ADSENSE_SLOT : '',
+    // Correos (docs/EMAIL.md): Resend o SMTP (Gmail). Sin claves no se envía nada.
+    mail: require('./services/mailer').mailConfig(env),
     // Plan Plus: suscripción de Polar (un producto mensual y otro anual). Sin estas claves, el botón de pago queda deshabilitado.
     polar: {
       accessToken: env.POLAR_ACCESS_TOKEN || '',
