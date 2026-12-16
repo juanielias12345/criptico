@@ -171,6 +171,9 @@ const DEFAULT_SETTINGS = {
   'growth.plus_gift_bar': true,
   // Plus fundador: pago único, Plus para siempre. Se ofrece hasta la fecha (AAAA-MM-DD, UTC, inclusive) y mientras queden lugares.
   // Hace falta el producto de pago único en Polar (POLAR_PRODUCT_FOUNDER). Fecha vacía = apagado. El precio mostrado debe coincidir con Polar.
+  // Correo «Tu prueba de Plus terminó» (docs/EMAIL.md): uno por cuenta con correo, al vencer la prueba sin pagar.
+  // Hace falta un proveedor de correo (SMTP_USER + SMTP_PASS o RESEND_API_KEY). false = apagado.
+  'growth.trial_end_email': true,
   'growth.founder_until': '2027-01-15',
   'growth.founder_slots': 100,
   'growth.founder_price': 'USD 19',
@@ -207,6 +210,7 @@ const JOBS = [
   ['import_sources', 15], ['daily_challenge', 60], ['generate_clues', 1440], ['cleanup', 1440], ['recover_stuck', 10],
   ['analytics_rollup', 60], ['alerts_scan', 60], ['social_schedule', 60], ['indexnow', 1440],
   ['exec_report', 2880], ['social_insights', 1440], ['commercial_review', 10080],
+  ['trial_end_email', 60],
 ];
 
 async function seedReference(db) {

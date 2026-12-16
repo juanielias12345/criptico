@@ -960,6 +960,19 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       });
     }));
 
+    // ── Baja de correos (docs/EMAIL.md): el enlace firmado de cada correo la deja guardada. ──
+    if (lang === 'es') r.get(`/${lang}/correos/baja`, a(async (req, res) => {
+      const ok = await require('../services/trial-email').unsubscribe(req.app.locals.db, req.app.locals.config, String(req.query.u || ''), String(req.query.t || ''));
+      res.set('Cache-Control', 'no-store');
+      res.status(ok ? 200 : 400);
+      render(req, res, {
+        page: 'unsubscribe', path: `/${lang}/correos/baja`, noindex: true, title: ok ? 'Listo, no te escribimos más' : 'Enlace no válido',
+        body: `<section class="lost"><h1>${ok ? 'Listo, no te escribimos más' : 'Este enlace no es válido'}</h1>
+<p>${ok ? 'No vas a recibir más correos de Play Crípticos. Tu cuenta sigue igual.' : `Si querés dejar de recibir correos, escribinos a playcripticos@gmail.com.`}</p>
+<div class="hero-actions"><a class="btn primary big" href="${P('play')}">${esc(t(lang, 'home_cta'))}</a></div></section>`,
+      });
+    }));
+
     // ── Plus: plan pago (mensual o anual). Sin anuncios en esta página. Ver docs/PLUS.md. ──
     r.get(P('plus'), async (req, res, next) => { try {
       const PLUS = require('../services/plus');
