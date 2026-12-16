@@ -391,7 +391,7 @@ test('Plus fundador: pago único da Plus para siempre, con lugares y fecha lími
   assert.equal(st.json.plans.founder.left, 2);
   const page = await fede.c.get('/es/plus');
   assert.match(page.text, /data-plan="founder"/);
-  assert.match(page.text, /quedan 2 de 2 lugares/);
+  assert.match(page.text, /solo 2 lugares/);
   assert.match(page.text, /Tu racha, protegida/);
 
   const co = await fede.c.post('/api/billing/plus/checkout', { plan: 'founder' });

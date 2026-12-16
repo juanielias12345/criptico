@@ -760,7 +760,7 @@
         const to = n.trial_days > 0 ? route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(nextUrl) : route('plus') + '#plus-plans';
         trialCta = el('a', { class: trialCls, id: 'free-limit-cta', href: to, text: trialLabel, onclick: () => uiEvent('plus_limit_click') });
       }
-      // Fundador: con cuenta abre el pago directo; sin cuenta, registro y vuelve a la página de Plus.
+      // Fundador: con cuenta abre el pago directo; sin cuenta, registro y de ahí directo al pago (?plan=founder en /js/plus.js).
       let founderBox = null;
       if (f) {
         const label = `Quiero ser Fundador · ${f.price} →`;
@@ -773,11 +773,11 @@
           } });
         } else {
           fcta = el('a', { class: 'btn primary big', id: 'free-limit-founder', text: label, onclick: () => uiEvent('plus_limit_founder_click'),
-            href: route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(route('plus') + '#plus-plans') });
+            href: route('account') + '?plan=founder&next=' + encodeURIComponent(route('plus')) });
         }
         const until = f.until ? new Date(f.until + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
         founderBox = el('section', { class: 'free-limit-offer', 'aria-labelledby': 'free-limit-offer-title' },
-          el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · quedan ${f.left} de ${f.slots} lugares`),
+          el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · ${f.left < f.slots ? `quedan ${f.left} de ${f.slots} lugares` : `solo ${f.slots} lugares`}`),
           el('h2', { id: 'free-limit-offer-title', text: `Pagás una vez, jugás para siempre: ${f.price}` }),
           el('ul', { class: 'free-limit-perks' },
             el('li', { text: 'Crípticos ilimitados, todos los días' }),
@@ -1089,6 +1089,9 @@
     const via = viaRaw === 'post_solve' ? 'post_solve' : null;
     // Desde «Creá tu cuenta y probá Plus gratis»: al registrarse, la prueba empieza sola.
     const plusTrialVia = viaRaw === 'plus_trial';
+    // Desde un botón de pago sin cuenta (?plan=founder|yearly|monthly): después de entrar sigue directo al pago.
+    const planRaw = new URLSearchParams(location.search).get('plan');
+    const buyPlan = ['founder', 'yearly', 'monthly'].includes(planRaw) ? planRaw : null;
     // Cuenta nueva = prueba de Plus incluida (growth.plus_trial_on_signup), o pedida desde Plus.
     const g = await meta().then((m) => m.growth || {}).catch(() => ({}));
     const trialDays = g.plus_trial_days > 0 && (plusTrialVia || g.plus_trial_on_signup) ? g.plus_trial_days : 0;
@@ -1112,7 +1115,7 @@
       const f = el('form', { class: 'form auth-card', id: kind + '-form' }, el('h2', { text: t(kind) }),
         el('label', { class: 'field' }, el('span', { text: t('username') }), u), el('label', { class: 'field' }, el('span', {}, t('password'), kind === 'register' ? el('span', { class: 'hint', text: ' — ' + t('pw_rules') }) : null), p),
         kind === 'register' ? el('label', { class: 'field' }, el('span', { text: t('email_optional') }), e) : null, accept,
-        kind === 'register' && trialDays && L === 'es' ? el('p', { class: 'small plus-signup-gift' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Tu cuenta incluye ${trialDays} días de Plus gratis. Sin tarjeta; después seguís gratis.`) : null,
+        kind === 'register' && trialDays && L === 'es' && !buyPlan ? el('p', { class: 'small plus-signup-gift' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Tu cuenta incluye ${trialDays} días de Plus gratis. Sin tarjeta; después seguís gratis.`) : null,
         err, el('div', {}, btn));
       f.addEventListener('submit', async (ev) => {
         ev.preventDefault(); err.textContent = ''; btn.setAttribute('aria-busy', 'true');
@@ -1122,13 +1125,14 @@
           if (r && r.csrf) csrf = r.csrf;
           // Con la prueba recién empezada, a Plus a jugar los 10 de hoy, salvo que venga de otra página o tenga
           // partidas de este navegador para sumar (eso se ofrece en el perfil).
-          location.href = nextPath() || (r && r.plus_trial && !via && !r.link_offer ? route('plus') + '?bienvenida=1' : route('profile'));
+          location.href = buyPlan ? route('plus') + '?plan=' + buyPlan : nextPath() || (r && r.plus_trial && !via && !r.link_offer ? route('plus') + '?bienvenida=1' : route('profile'));
         } catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); btn.removeAttribute('aria-busy'); }
       });
       return f;
     };
     // Si llega desde la invitación al resolver, el registro va primero y se explica qué pasa con sus partidas.
-    if (via) root.append(el('p', { class: 'lead', id: 'account-via', text: t('account_via_lead') }), el('div', { class: 'cols' }, mk('register'), mk('login')));
+    if (buyPlan) root.append(el('p', { class: 'lead', id: 'account-via', text: buyPlan === 'founder' ? 'Creá tu cuenta gratis en un minuto (o entrá con la tuya) y seguís directo al pago del plan Fundador. Tu Plus queda en tu cuenta para siempre.' : 'Creá tu cuenta gratis en un minuto (o entrá con la tuya) y seguís directo al pago. Tu Plus queda en tu cuenta.' }), el('div', { class: 'cols' }, mk('register'), mk('login')));
+    else if (via) root.append(el('p', { class: 'lead', id: 'account-via', text: t('account_via_lead') }), el('div', { class: 'cols' }, mk('register'), mk('login')));
     else if (plusTrialVia) root.append(el('p', { class: 'lead', id: 'account-via', text: trialDays ? (new URLSearchParams(location.search).get('limite') ? `Creá tu cuenta gratis en un minuto y jugá ilimitado ${trialDays} días con Plus, sin tarjeta.` : `Creá tu cuenta gratis en un minuto y llevate ${trialDays} días de Plus: 10 crípticos difíciles nuevos por día, sin tarjeta.`) : 'Creá tu cuenta gratis en un minuto.' }), el('div', { class: 'cols' }, mk('register'), mk('login')));
     else root.append(el('div', { class: 'cols' }, mk('login'), mk('register')));
   }

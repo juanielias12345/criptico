@@ -44,9 +44,9 @@ function plusBand(lang, P, founder) {
   if (lang !== 'es') return '';
   if (founder && founder.available) {
     return `<section class="plus-band" id="plus-band" aria-label="Plus">
-  <div><p class="eyebrow"><span class="plus-badge">Plus</span> Oferta Fundador · quedan ${founder.left} de ${founder.slots} lugares</p>
+  <div><p class="eyebrow"><span class="plus-badge">Plus</span> Oferta Fundador · ${founder.left < founder.slots ? `quedan ${founder.left} de ${founder.slots} lugares` : `solo ${founder.slots} lugares`}</p>
     <h2>Plus para siempre con un solo pago de ${esc(founder.price)}</h2>
-    <p>10 crípticos difíciles nuevos por día, sin anuncios y tu racha protegida. Sin renovaciones. Solo hasta el ${esc(fmtDayEs(founder.until))}.</p></div>
+    <p>Crípticos ilimitados, 10 difíciles nuevos por día, sin anuncios y tu racha protegida. Sin renovaciones. Solo hasta el ${esc(fmtDayEs(founder.until))}.</p></div>
   <a class="btn primary" href="${P('plus')}#plus-plans" id="plus-band-cta">Quiero ser Fundador <span class="arrow" aria-hidden="true">→</span></a>
 </section>`;
   }
@@ -991,7 +991,7 @@ ${rows.length ? `<section class="section" aria-labelledby="more-h"><h2 id="more-
       if (shields !== 2) perks.forEach((x) => { if (x[0] === 'Tu racha, protegida') x[1] = shields ? x[1].replace('hasta 2 días', `hasta ${shields} ${shields === 1 ? 'día' : 'días'}`) : ''; });
       const perksShown = perks.filter((x) => x[1]);
       const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-      const founderCard = founder.available && (!isPlus || inTrial) ? `<article class="plan founder" data-plan="founder"><p class="tag-best">Oferta de lanzamiento · quedan ${founder.left} de ${founder.slots} lugares</p><h3>Fundador</h3><p class="price"><b>${esc(founder.price)}</b> una sola vez</p><p class="muted small">Plus para siempre, sin renovaciones. Solo hasta el ${esc(fmtDay(founder.until))} o hasta que se terminen los ${founder.slots} lugares.</p><div class="plan-cta"></div></article>` : '';
+      const founderCard = founder.available && (!isPlus || inTrial) ? `<article class="plan founder" data-plan="founder"><p class="tag-best">Oferta de lanzamiento · ${founder.left < founder.slots ? `quedan ${founder.left} de ${founder.slots} lugares` : `solo ${founder.slots} lugares`}</p><h3>Fundador</h3><p class="price"><b>${esc(founder.price)}</b> una sola vez</p><p class="muted small">Plus para siempre, sin renovaciones. Solo hasta el ${esc(fmtDay(founder.until))} o hasta que se terminen los ${founder.slots} lugares.</p><div class="plan-cta"></div></article>` : '';
       const h1 = isPlus ? (inTrial ? 'Tu prueba de Plus' : 'Tu Plus') : trialUsed ? 'Tu prueba de Plus terminó' : freeLimit > 0 ? 'Jugá ilimitado, sin anuncios.' : 'Más desafío, cero anuncios.';
       const lead = isPlus
         ? (inTrial ? `Tenés Plus gratis hasta el ${new Date(req.user.plus_until).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' })}. Jugá tus 10 crípticos difíciles de hoy y mirá cómo te va contra la comunidad. Si te gusta, seguí desde USD 1 por mes.`
