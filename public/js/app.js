@@ -738,29 +738,64 @@
       return null;
     }
 
-    // Límite diario del juego gratis (growth.free_daily_limit): invita a Plus, con la prueba gratis si la tiene.
+    // Límite diario del juego gratis (growth.free_daily_limit): página de venta con el contador del día,
+    // la oferta Fundador (pago único) mientras esté abierta y la prueba gratis como alternativa. Ver docs/PLUS.md.
     function freeLimitWall(n) {
       uiEvent('plus_limit_shown');
       const err = el('span', { class: 'field-error', role: 'alert' });
-      const label = n.trial_days > 0 ? `Probalo gratis ${n.trial_days} días →` : `Desde ${n.price} →`;
-      let cta;
+      const used = Math.min(n.played || n.limit, n.limit);
+      const f = n.founder;
+      const nextUrl = location.pathname;
+      // Prueba gratis (o plan mensual si ya la usó).
+      const trialLabel = n.trial_days > 0 ? (n.logged_in ? `Probalo gratis ${n.trial_days} días →` : `Creá tu cuenta y probalo ${n.trial_days} días gratis →`) : `Plan mensual desde ${n.price} →`;
+      const trialCls = 'btn ' + (f ? 'ink' : 'primary big');
+      let trialCta;
       if (n.trial_days > 0 && n.logged_in) {
-        cta = el('button', { class: 'btn primary big', type: 'button', id: 'free-limit-cta', text: label, onclick: async () => {
-          uiEvent('plus_limit_click'); cta.setAttribute('aria-busy', 'true');
+        trialCta = el('button', { class: trialCls, type: 'button', id: 'free-limit-cta', text: trialLabel, onclick: async () => {
+          uiEvent('plus_limit_click'); trialCta.setAttribute('aria-busy', 'true');
           try { await api('/api/billing/plus/trial', { method: 'POST', body: {} }); if (me) me.plus_until = new Date(Date.now() + n.trial_days * 86400000).toISOString(); start(); }
-          catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); cta.removeAttribute('aria-busy'); }
+          catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); trialCta.removeAttribute('aria-busy'); }
         } });
       } else {
-        const to = n.trial_days > 0 ? route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(location.pathname) : route('plus') + '#plus-plans';
-        cta = el('a', { class: 'btn primary big', id: 'free-limit-cta', href: to, text: label, onclick: () => uiEvent('plus_limit_click') });
+        const to = n.trial_days > 0 ? route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(nextUrl) : route('plus') + '#plus-plans';
+        trialCta = el('a', { class: trialCls, id: 'free-limit-cta', href: to, text: trialLabel, onclick: () => uiEvent('plus_limit_click') });
+      }
+      // Fundador: con cuenta abre el pago directo; sin cuenta, registro y vuelve a la página de Plus.
+      let founderBox = null;
+      if (f) {
+        const label = `Quiero ser Fundador · ${f.price} →`;
+        let fcta;
+        if (n.logged_in) {
+          fcta = el('button', { class: 'btn primary big', type: 'button', id: 'free-limit-founder', text: label, onclick: async () => {
+            uiEvent('plus_limit_founder_click'); uiEvent('plus_checkout_founder'); fcta.setAttribute('aria-busy', 'true');
+            try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan: 'founder' } }); location.href = r.url; }
+            catch (x) { err.textContent = (x.data && x.data.message) || t('error_generic'); fcta.removeAttribute('aria-busy'); }
+          } });
+        } else {
+          fcta = el('a', { class: 'btn primary big', id: 'free-limit-founder', text: label, onclick: () => uiEvent('plus_limit_founder_click'),
+            href: route('account') + '?via=plus_trial&limite=1&next=' + encodeURIComponent(route('plus') + '#plus-plans') });
+        }
+        const until = f.until ? new Date(f.until + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+        founderBox = el('section', { class: 'free-limit-offer', 'aria-labelledby': 'free-limit-offer-title' },
+          el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · quedan ${f.left} de ${f.slots} lugares`),
+          el('h2', { id: 'free-limit-offer-title', text: `Pagás una vez, jugás para siempre: ${f.price}` }),
+          el('ul', { class: 'free-limit-perks' },
+            el('li', { text: 'Crípticos ilimitados, todos los días' }),
+            el('li', { text: '10 crípticos difíciles nuevos por día' }),
+            el('li', { text: 'Sin anuncios y con tu racha protegida' }),
+            el('li', { text: 'Sin renovaciones ni nada que cancelar' })),
+          el('p', {}, fcta),
+          el('p', { class: 'small muted', text: (until ? `Solo hasta el ${until} o hasta agotar los lugares. ` : '') + 'Un solo pago con tarjeta. Garantía de 10 días.' + (n.logged_in ? '' : ' Primero creás tu cuenta gratis.') }));
       }
       const at = new Date(n.resets_at).toLocaleTimeString(L, { hour: '2-digit', minute: '2-digit' });
       return el('div', { class: 'empty free-limit', role: 'status' },
-        el('p', {}, el('span', { class: 'plus-badge', text: 'Plus' })),
-        el('p', { class: 'serif', text: `Jugaste tus ${n.limit} crípticos gratis de hoy.` }),
-        el('p', { class: 'free-limit-pitch' }, el('strong', { text: 'Con Plus jugás ilimitado.' })),
-        el('p', {}, cta), err,
-        n.trial_days > 0 ? el('p', { class: 'small muted', text: n.logged_in ? 'Sin tarjeta y sin nada que cancelar.' : 'Creá tu cuenta gratis: sin tarjeta y sin nada que cancelar.' }) : null,
+        el('p', { class: 'free-limit-count', id: 'free-limit-count' }, el('strong', { text: `Usaste ${used} de ${n.limit}` }), ' crípticos gratis de hoy'),
+        el('div', { class: 'free-limit-meter', 'aria-hidden': 'true' }, [...Array(n.limit)].map((_, i) => el('i', { class: i < used ? 'on' : null }))),
+        el('p', { class: 'serif free-limit-title', text: '¿Te quedaste con ganas? Con Plus jugás ilimitado.' }),
+        founderBox,
+        f ? el('p', { class: 'free-limit-or small', text: n.trial_days > 0 ? '¿Preferís probar primero?' : 'O por mes:' }) : null,
+        el('p', {}, trialCta), err,
+        n.trial_days > 0 ? el('p', { class: 'small muted', text: n.logged_in ? 'Sin tarjeta y sin nada que cancelar.' : 'Cuenta gratis: sin tarjeta y sin nada que cancelar.' }) : null,
         el('p', { class: 'small', text: `Mañana tenés ${n.limit} nuevos (a las ${at} de tu hora, 00:00 UTC). Mientras tanto, el críptico del día y los desafíos siguen gratis.` }),
         el('p', { class: 'mech-chips', style: 'justify-content:center' },
           el('a', { class: 'chip', href: route('daily'), text: 'Críptico del día' }), ' ',

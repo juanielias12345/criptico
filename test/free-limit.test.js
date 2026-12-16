@@ -155,3 +155,29 @@ test('los contadores del muro se aceptan desde el navegador', async () => {
   const rows = await env.db.all("SELECT kind, n FROM ui_events_daily WHERE kind LIKE 'plus_limit_%'");
   assert.equal(rows.length, 2);
 });
+
+test('el muro suma la oferta Fundador (pago único) mientras está abierta, y no la muestra cerrada', async () => {
+  const saved = env.config.polar;
+  env.config.polar = { accessToken: 'tok', productMonthly: 'pm', productYearly: 'py', productFounder: 'pf', webhookSecret: 'x'.repeat(24), server: 'production' };
+  await setSetting(env.db, 'billing.polar', true, null);
+  await setSetting(env.db, 'growth.founder_until', new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), null);
+  await setSetting(env.db, 'growth.founder_slots', 100, null);
+  await setSetting(env.db, 'growth.founder_price', 'USD 19', null);
+  try {
+    const c = client(env.base);
+    await playUpTo(c, 3);
+    let wall = await start(c);
+    assert.equal(wall.json.notice.kind, 'free_limit');
+    assert.equal(wall.json.notice.played, 3);
+    assert.deepEqual({ ...wall.json.notice.founder, until: undefined }, { price: 'USD 19', left: 100, slots: 100, until: undefined });
+    assert.match(wall.json.notice.founder.until, /^\d{4}-\d{2}-\d{2}$/);
+    await setSetting(env.db, 'growth.founder_until', '2020-01-01', null);
+    wall = await start(c);
+    assert.equal(wall.json.notice.kind, 'free_limit');
+    assert.equal(wall.json.notice.founder, undefined, 'con la oferta cerrada el muro solo ofrece la prueba o el plan mensual');
+    assert.equal((await c.post('/api/ui-event', { kind: 'plus_limit_founder_click' })).status, 204);
+  } finally {
+    env.config.polar = saved;
+    await setSetting(env.db, 'billing.polar', false, null);
+  }
+});

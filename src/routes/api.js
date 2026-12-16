@@ -98,6 +98,13 @@ module.exports = function api() {
     const out = await game.startGame(req.app.locals.db, { playerId: req.playerId, ...readStart(req), user: req.user || null, origin: await originFor(req, (req.body || {}).origin) });
     await linkPlayer(req, res, out.player_id);
     delete out.player_id;
+    // Muro del límite diario: suma la oferta Fundador (pago único) si está abierta. Ver docs/PLUS.md.
+    if (out.notice && out.notice.kind === 'free_limit') {
+      try {
+        const f = await require('../services/plus').founderOffer(req.app.locals.db, req.app.locals.config, req.user || null);
+        if (f.available && !f.owned) out.notice.founder = { price: f.price, left: f.left, slots: f.slots, until: f.until };
+      } catch (e) { /* sin oferta si falla */ }
+    }
     res.json(out);
   }));
 
