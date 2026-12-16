@@ -34,6 +34,10 @@
     let st;
     try { st = await api('/api/billing/plus'); } catch (e) { return; }
     const me = C.getMe();
+    // Vuelta del registro desde un botón de pago (?plan=…): se abre el pago de ese plan sin otro clic.
+    const q = new URLSearchParams(location.search);
+    const wanted = me && ['founder', 'yearly', 'monthly'].includes(q.get('plan')) ? q.get('plan') : null;
+    if (q.has('plan')) history.replaceState(null, '', location.pathname + '#plus-plans');
     if (st.active && st.founder && st.founder.owned) {
       box.replaceChildren(el('article', { class: 'plan mine' }, el('h3', { text: 'Sos fundador' }),
         el('p', { text: '¡Gracias por apoyar Play Crípticos desde el principio! Tenés Plus para siempre, sin renovaciones.' })));
@@ -61,13 +65,15 @@
       const info = st.plans[plan];
       if (plan === 'founder' && (!info || !info.available)) { card.remove(); continue; }
       if (!info || !info.available) { slot.replaceChildren(el('button', { class: 'btn', type: 'button', disabled: true, text: 'Muy pronto' })); continue; }
-      if (!me) { slot.replaceChildren(el('a', { class: 'btn primary', href: route('account') + '?next=' + encodeURIComponent(location.pathname), text: 'Creá tu cuenta y suscribite' })); continue; }
+      if (!me) { slot.replaceChildren(el('a', { class: 'btn primary', href: route('account') + '?plan=' + plan + '&next=' + encodeURIComponent(location.pathname), text: plan === 'founder' ? 'Quiero ser Fundador' : plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual' }),
+        el('p', { class: 'small muted', text: 'Primero creás tu cuenta gratis (un minuto) y seguís directo al pago.' })); continue; }
       const err = el('p', { class: 'field-error', role: 'alert' });
       const btn = el('button', { class: 'btn ' + (plan === 'monthly' ? 'ink' : 'primary'), type: 'button', text: plan === 'founder' ? 'Quiero ser fundador' : plan === 'yearly' ? 'Quiero el anual' : 'Quiero el mensual', onclick: async () => {
         err.textContent = ''; btn.setAttribute('aria-busy', 'true'); uiEvent('plus_checkout_' + plan);
         try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan } }); location.href = r.url; } catch (x) { err.textContent = errText(x); btn.removeAttribute('aria-busy'); }
       } });
       slot.replaceChildren(btn, el('p', { class: 'small muted', text: plan === 'founder' ? 'Un solo pago con tarjeta. Impuestos incluidos. Garantía de 10 días.' : 'Pagás con tarjeta. Impuestos incluidos. Garantía de 10 días.' }), err);
+      if (plan === wanted) { card.scrollIntoView({ block: 'center' }); toast('Te llevamos al pago seguro…'); btn.click(); }
     }
   }
 
