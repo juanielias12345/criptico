@@ -689,6 +689,8 @@
       ['… de ellas, incluida al crear la cuenta', f.plus_trial_signup, rate(f.plus_trial_signup, f.plus_trial_started) + ' de las pruebas'],
       ['En prueba: vieron el recordatorio de sus crípticos Plus', f.plus_trial_nudge_shown, ''],
       ['… lo tocaron', f.plus_trial_nudge_click, rate(f.plus_trial_nudge_click, f.plus_trial_nudge_shown) + ' de las vistas'],
+      ['… vieron la ventana de fin de prueba (planes con pago directo)', f.plus_trial_offer_shown || 0, ''],
+      ['… tocaron un plan en esa ventana', f.plus_trial_offer_click || 0, rate(f.plus_trial_offer_click || 0, f.plus_trial_offer_shown || 0) + ' de las ventanas'],
       ['… vieron el aviso de fin de prueba', f.plus_trial_banner_shown, ''],
       ['… lo tocaron', f.plus_trial_banner_click, rate(f.plus_trial_banner_click, f.plus_trial_banner_shown) + ' de los avisos'],
       ['Tocaron un botón de pago', checkout, nf(f.plus_checkout_monthly, 0) + ' mensual · ' + nf(f.plus_checkout_yearly, 0) + ' anual · ' + nf(f.plus_checkout_founder || 0, 0) + ' fundador · ' + rate(checkout, f.plus_page_view) + ' de las visitas'],

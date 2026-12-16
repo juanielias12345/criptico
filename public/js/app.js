@@ -1142,21 +1142,69 @@
     if (cta) cta.addEventListener('click', () => uiEvent('plus_band_click'));
     authReady.then(() => { if (isPlusMe()) band.remove(); });
   }
+  // Pago directo desde cualquier aviso: abre el checkout de Polar del plan elegido.
+  async function plusCheckout(plan, btn, err) {
+    uiEvent('plus_checkout_' + plan); if (btn) btn.setAttribute('aria-busy', 'true');
+    try { const r = await api('/api/billing/plus/checkout', { method: 'POST', body: { plan } }); location.href = r.url; }
+    catch (x) { if (err) err.textContent = (x.data && x.data.message) || t('error_generic'); if (btn) btn.removeAttribute('aria-busy'); }
+  }
+  // Fin de la prueba: el momento de cobrar. El último día y hasta 14 días después se abre una vez por día una
+  // ventana con los planes y pago directo (Fundador primero mientras esté abierto); los otros días, la barra.
+  function trialOffer(st, ended) {
+    const today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem('pc_trial_offer_day') === today) return false; localStorage.setItem('pc_trial_offer_day', today); } catch (e) { return false; }
+    const err = el('p', { class: 'field-error', role: 'alert' });
+    const f = st.plans && st.plans.founder;
+    const opts = [];
+    const opt = (plan, title, price, note, cls) => {
+      const btn = el('button', { class: 'btn ' + cls, type: 'button', id: 'trial-offer-' + plan, onclick: () => { uiEvent('plus_trial_offer_click'); plusCheckout(plan, btn, err); } }, title + ' · ' + price + ' →');
+      return el('div', { class: 'trial-offer-opt' + (plan === 'founder' ? ' best' : '') }, btn, note ? el('p', { class: 'small muted', text: note }) : null);
+    };
+    if (f && f.available) {
+      const until = f.until ? new Date(f.until + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+      opts.push(el('p', { class: 'free-limit-eyebrow' }, el('span', { class: 'plus-badge', text: 'Plus' }), ` Oferta Fundador · quedan ${f.left} de ${f.slots} lugares`),
+        opt('founder', 'Plus para siempre', f.price, `Pagás una vez, jugás para siempre. Sin renovaciones.${until ? ' Solo hasta el ' + until + '.' : ''}`, 'primary big'));
+    }
+    if (st.plans && st.plans.yearly && st.plans.yearly.available) opts.push(opt('yearly', 'Anual', st.plans.yearly.price + '/año', 'Equivale a USD 1 por mes.', f && f.available ? 'ink' : 'primary big'));
+    if (st.plans && st.plans.monthly && st.plans.monthly.available) opts.push(opt('monthly', 'Mensual', st.plans.monthly.price + '/mes', null, 'quiet'));
+    if (!opts.length) return false;
+    const dlg = el('dialog', { 'aria-labelledby': 'trial-offer-title', class: 'trial-offer', id: 'trial-offer' }, el('div', { class: 'dialog-body' },
+      el('div', { class: 'dialog-head' }, el('div', {},
+        el('h2', { id: 'trial-offer-title', text: ended ? 'Tu prueba de Plus terminó' : 'Tu prueba de Plus termina hoy' }),
+        el('p', { text: ended ? 'Volvés al plan gratis: 8 crípticos por día y con anuncios. ¿Seguimos con Plus?' : 'Mañana volvés al plan gratis: 8 crípticos por día y con anuncios. Seguí sin cortar.' })),
+        el('button', { type: 'button', class: 'icon-btn dialog-close', 'aria-label': t('close'), onclick: () => dlg.close() }, svg(IC.close))),
+      el('ul', { class: 'free-limit-perks' },
+        el('li', { text: 'Crípticos ilimitados, todos los días' }), el('li', { text: '10 crípticos difíciles nuevos por día' }),
+        el('li', { text: 'Sin anuncios y con tu racha protegida' })),
+      ...opts, err,
+      el('p', { class: 'small muted', text: 'Pago seguro con tarjeta. Impuestos incluidos. Garantía de 10 días: si no te gusta, te devolvemos la plata.' }),
+      el('button', { type: 'button', class: 'link-btn', text: 'Ahora no', onclick: () => { uiEvent('plus_trial_offer_dismiss'); dlg.close(); } })));
+    dlg.addEventListener('close', () => dlg.remove());
+    ($('#dialog-root') || document.body).append(dlg); dlg.showModal();
+    uiEvent('plus_trial_offer_shown');
+    return true;
+  }
   authReady.then(() => {
-    if (!me || !me.plus_trial_at || !me.plus_until || BOOT.page === 'plus') return;
+    if (L !== 'es' || !me || !me.plus_trial_at || !me.plus_until || BOOT.page === 'plus') return;
     const end = Date.parse(me.plus_until);
     const left = Math.ceil((end - Date.now()) / 86400000);
     const ended = end <= Date.now();
     if (!ended && left > 2) return;
     if (ended && Date.now() - end > 14 * 86400000) return;
-    try { if (sessionStorage.getItem('pc_trial_bar') || Number(localStorage.getItem('pc_trial_bar_snooze') || 0) > Date.now()) return; sessionStorage.setItem('pc_trial_bar', '1'); } catch (e) { /* sin almacenamiento */ }
     // Si pagó durante la prueba, la cuenta ya tiene suscripción: no se avisa.
     api('/api/billing/plus').then((st) => {
       if (!st || !st.trial || (!st.trial.active && !(st.trial.used && !st.active))) return;
+      if ((ended || left <= 1) && trialOffer(st, ended)) return;
+      try { if (sessionStorage.getItem('pc_trial_bar') || Number(localStorage.getItem('pc_trial_bar_snooze') || 0) > Date.now()) return; sessionStorage.setItem('pc_trial_bar', '1'); } catch (e) { /* sin almacenamiento */ }
       const main = document.querySelector('main') || document.body;
-      const text = ended ? 'Tu prueba de Plus terminó. Volvé a los 10 crípticos difíciles por día desde USD 1 al mes.' : `Tu prueba de Plus termina ${left <= 1 ? 'hoy' : 'en ' + left + ' días'}. Seguí desde USD 1 al mes.`;
+      const f = st.plans && st.plans.founder && st.plans.founder.available ? st.plans.founder : null;
+      const text = ended ? 'Tu prueba de Plus terminó.' : `Tu prueba de Plus termina ${left <= 1 ? 'hoy' : 'en ' + left + ' días'}.`;
+      const err = el('span', { class: 'field-error', role: 'alert' });
+      const plan = f ? 'founder' : 'yearly';
+      const buy = el('button', { class: 'btn primary small', type: 'button', id: 'plus-trial-bar-cta', text: f ? `Plus para siempre · ${f.price}` : 'Seguir con Plus · USD 1/mes',
+        onclick: () => { uiEvent('plus_trial_banner_click'); plusCheckout(plan, buy, err); } });
       const bar = el('aside', { class: 'notice plus-trial-bar', id: 'plus-trial-bar', 'aria-label': 'Plus' },
-        el('span', { class: 'plus-badge', text: 'Plus' }), ' ', el('a', { href: route('plus') + '#plus-plans', text, onclick: () => uiEvent('plus_trial_banner_click') }), ' ',
+        el('span', { class: 'plus-badge', text: 'Plus' }), ' ', el('a', { href: route('plus') + '#plus-plans', text: text + (f ? ' Pagás una vez y jugás para siempre.' : ' Seguí desde USD 1 al mes.'), onclick: () => uiEvent('plus_trial_banner_click') }), ' ', buy, ' ', err,
         el('button', { class: 'btn quiet small', type: 'button', 'aria-label': 'Cerrar', text: '×', onclick: () => { try { localStorage.setItem('pc_trial_bar_snooze', String(Date.now() + 86400000)); } catch (e) { /* sin almacenamiento */ } bar.remove(); } }));
       main.prepend(bar);
       uiEvent('plus_trial_banner_shown');
