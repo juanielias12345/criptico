@@ -135,3 +135,7 @@ Desde diciembre de 2026, quien no tiene Plus juega **8 crípticos distintos por 
 - Medición: contadores `plus_limit_shown` y `plus_limit_click` en el embudo de Plus del panel.
 - Desde el 16/12/2026 el muro es una página de venta: «Usaste 8 de 8 crípticos gratis de hoy» con su barra, y mientras la oferta Fundador esté abierta (`growth.founder_*` y producto en Polar) una tarjeta «Pagás una vez, jugás para siempre: USD 19» con los lugares que quedan, la fecha de cierre y el botón «Quiero ser Fundador» (con cuenta abre el pago; sin cuenta, registro con la prueba y vuelta a /plus). La prueba de 7 días queda debajo como «¿Preferís probar primero?». `/api/game/start` suma `notice.founder` al aviso `free_limit`. Contador nuevo: `plus_limit_founder_click`.
 - Sin cuenta, el límite va por navegador: borrar las cookies lo reinicia. Es una invitación, no una barrera de seguridad.
+
+## Fin de la prueba: ventana con pago directo (16/12/2026)
+
+El último día de la prueba y hasta 14 días después de que termina, la primera página del día abre una ventana «Tu prueba de Plus terminó / termina hoy» con los beneficios y botones que abren el pago directo: Plus para siempre (Fundador, mientras esté abierta), anual y mensual. Una vez por día por navegador; «Ahora no» la cierra. Los otros días, y cuando faltan 2 días, sigue la barra fina, que ahora también tiene un botón de pago directo. Contadores: `plus_trial_offer_shown`, `plus_trial_offer_click`, `plus_trial_offer_dismiss`.
